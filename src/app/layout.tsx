@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono, Instrument_Serif } from "next/font/google";
+import { Bebas_Neue, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Space_Grotesk({
+/* heavy condensed display — section titles / hero name */
+const display = Bebas_Neue({
   variable: "--font-display",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+/* clean sans body */
+const body = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
 const monoHud = JetBrains_Mono({
   variable: "--font-mono-hud",
-  subsets: ["latin"],
-});
-
-const serifAccent = Instrument_Serif({
-  variable: "--font-serif-accent",
-  weight: "400",
-  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 
@@ -45,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${display.variable} ${monoHud.variable} ${serifAccent.variable} antialiased bg-background text-foreground`}
+        className={`${display.variable} ${body.variable} ${monoHud.variable} antialiased bg-background text-foreground`}
       >
         {children}
       </body>

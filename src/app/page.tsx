@@ -1,42 +1,39 @@
-import Preloader from "@/components/portfolio/preloader";
-import CustomCursor from "@/components/portfolio/custom-cursor";
-import CursorStars from "@/components/portfolio/cursor-stars";
-import Nav from "@/components/portfolio/nav";
-import Hero from "@/components/portfolio/hero";
-import About from "@/components/portfolio/about";
-import Journey from "@/components/portfolio/journey";
-import Projects from "@/components/portfolio/projects";
-import Skills from "@/components/portfolio/skills";
-import Contact from "@/components/portfolio/contact";
-import { ScrollWorld, ScrollHud } from "@/components/portfolio/three/scroll-world";
+import SmoothScroll from "@/components/cinema/smooth-scroll";
+import ProgressBar from "@/components/cinema/progress-bar";
+import MonitorFrame from "@/components/cinema/monitor-frame";
+import GlitchTransitionDirector from "@/components/cinema/glitch-transition";
+import Nav from "@/components/site/nav";
+import Hero from "@/components/site/hero";
+import About from "@/components/site/about";
+import Services from "@/components/site/services";
+import Skills from "@/components/site/skills";
+import Process from "@/components/site/process";
+import Projects from "@/components/site/projects";
+import Contact from "@/components/site/contact";
 
 export default function Page() {
   return (
-    <div className="relative flex min-h-svh flex-col">
-      {/* cinematic boot */}
-      <Preloader />
-
-      {/* the persistent 3D world — scroll drives the camera descent */}
-      <ScrollWorld />
-
-      {/* global effects */}
-      <CustomCursor />
-      <CursorStars />
+    <SmoothScroll>
+      {/* cinema chrome */}
+      <ProgressBar />
+      <MonitorFrame />
+      <GlitchTransitionDirector />
+      <div className="screen-scanlines" aria-hidden="true" />
+      <div className="crt-vignette" aria-hidden="true" />
       <div className="film-grain" aria-hidden="true" />
 
-      {/* HUD nav + descent indicator */}
       <Nav />
-      <ScrollHud />
 
-      {/* scenes */}
-      <main className="relative z-10 flex flex-1 flex-col">
+      {/* one long film: every section is a scene inside the monitor frame */}
+      <main className="relative">
         <Hero />
         <About />
-        <Journey />
-        <Projects />
+        <Services />
         <Skills />
+        <Process />
+        <Projects />
         <Contact />
       </main>
-    </div>
+    </SmoothScroll>
   );
 }

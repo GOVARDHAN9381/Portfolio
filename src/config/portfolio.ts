@@ -240,3 +240,63 @@ export const marqueeTech = [
   "JAVA", "PYTHON", "REACT 19", "FASTAPI", "CREWAI", "LANGCHAIN",
   "BERT NLP", "OPENCV", "MYSQL", "POSTGRESQL", "DOCKER", "KALI LINUX",
 ];
+
+/* ─────────────────────────────────────────────────────────────
+ *  SERVICES — what I offer (derived from the real skill stacks)
+ * ───────────────────────────────────────────────────────────── */
+export const services = [
+  {
+    index: "01",
+    icon: "layers",
+    title: "FULL-STACK WEB ENGINEERING",
+    desc: "End-to-end web applications — React 19 frontends, FastAPI / Node services, PostgreSQL & MySQL schemas, shipped to Vercel and Railway.",
+    stack: ["React 19", "FastAPI", "PostgreSQL", "Vercel · Railway"],
+  },
+  {
+    index: "02",
+    icon: "brain",
+    title: "AI & INTELLIGENT SYSTEMS",
+    desc: "Multi-agent platforms with CrewAI / LangChain, BERT-powered NLP pipelines and OpenCV computer vision that reach real production users.",
+    stack: ["CrewAI", "LangChain", "BERT NLP", "OpenCV"],
+  },
+  {
+    index: "03",
+    icon: "shield",
+    title: "SECURITY TESTING & RECON",
+    desc: "API vulnerability assessment in authorized environments — endpoint discovery, auth weakness validation and clear remediation reporting.",
+    stack: ["Nmap", "Nikto", "Metasploit", "Kali Linux"],
+  },
+  {
+    index: "04",
+    icon: "cloud",
+    title: "CLOUD, DOCKER & AUTOMATION",
+    desc: "Containerized delivery pipelines — Docker images, CI/CD workflows and Linux server ops that keep every release repeatable.",
+    stack: ["Docker", "CI/CD", "Linux", "Supabase"],
+  },
+] as const;
+
+/* ─────────────────────────────────────────────────────────────
+ *  PROCESS — the 4-step working protocol
+ * ───────────────────────────────────────────────────────────── */
+export const processSteps = [
+  {
+    index: "01",
+    title: "DISCOVER & SCOPE",
+    desc: "Goals, constraints and feasibility before any code — the same evaluation discipline ProjectGuide-AI applies to academic projects.",
+  },
+  {
+    index: "02",
+    title: "DESIGN & ARCHITECT",
+    desc: "Data models, API contracts and stack selection mapped out first, so every feature has a home before it is built.",
+  },
+  {
+    index: "03",
+    title: "BUILD & HARDEN",
+    desc: "Short build-test loops, DSA-backed problem solving and security checks in authorized environments — the APIAST mindset.",
+  },
+  {
+    index: "04",
+    title: "SHIP & MONITOR",
+    desc: "Docker + CI/CD deployments to the cloud, then observe, gather feedback and iterate until it earns its keep.",
+  },
+] as const;

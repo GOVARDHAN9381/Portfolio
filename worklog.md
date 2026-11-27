@@ -273,3 +273,25 @@ Work Log:
 
 Stage Summary:
 - Every percentage bar (ARSENAL modules + JOURNEY depth levels) now fills reliably no matter how the user arrives — instant jump, fast fling past and back, or slow scroll; the IntersectionObserver flake class is eliminated for all thin bars
+
+---
+Task ID: 14
+Agent: Main agent (Z.ai)
+Task: v8 — full cinematic redesign (GSAP + ScrollTrigger + Lenis, monitor frame, scene videos, glitch system)
+
+Work Log:
+- User brief: scroll-driven cinematic experience — dark cyberpunk, neon cyan #22d3ee, curved monitor/cockpit frame, film scenes per section, GSAP+ScrollTrigger+Lenis, video scrubbing, glitch titles/transitions; keep ALL existing content + tech stack + routes/SEO
+- Deps added: gsap@3.15.1, lenis@1.3.29 (framer-motion/three stay installed; old portfolio components left in tree but no longer imported by page.tsx)
+- Fonts: Space_Grotesk → Bebas_Neue (display) + Inter (body) + JetBrains_Mono (HUD); layout.tsx metadata/title/keywords unchanged
+- Cinema engine (src/components/cinema/): smooth-scroll (Lenis on gsap ticker, reduced-motion off-switch), progress-bar (scrubbed cyan top bar), monitor-frame (layered bezel rings + glowing screen edge + curved sheen + corner brackets + GRD-OS/REC chrome, hidden on mobile/touch), neon-grid (canvas perspective-grid fallback: animated rows/rays/motes, IO+visibility paused, static under reduced motion), scene-video (scroll-scrubbed currentTime via ScrollTrigger, eager/lazy preload split, autoplay-loop fallback on mobile/reduced, onError → NeonGrid), glitch-title (RGB-split pseudo layers + jitter + blur-to-sharp, progressive opacity), glitch-transition director (throttled flash + scanline sweep + 360ms blur crossfade at section boundaries), reveal (fade-up stagger)
+- Site scenes (src/components/site/): nav (slim sticky glass, active-section ScrollTrigger highlight that clears at hero, glowing HIRE ME → preserved WhatsApp deep link), hero (single h1 aria-label + 2 glitch lines NARAPAREDDY / GOVARDHAN REDDY cyan), about (bio + quote + role chips + portrait frame w/ scanlines + 14+/11/8 count-up stats), services (4 glass cards derived from real stacks), skills (18 bars animated w/ % count-up + double tech marquee), process (4 steps sequential reveal + scroll-filled rail), projects (6 hover-glow cards, LIVE/REPO links kept), contact (big CTA + WhatsApp + email-copied clipboard fallback preserved + direct channels + footer)
+- Config: added services[] + processSteps[] (content grounded in existing skills/projects); all prior exports untouched
+- Videos: ffmpeg placeholder clips in /public/videos/{hero,about,services,skills,process,contact}.mp4 — 1280x720 h264 3s 75 frames, every-frame keyframes (-g 1) for smooth scrubbing, subtle cyan gradient drift so scrubbing is visible; user overwrites with real clips later; SVG posters generated in /public/posters/ (scripts/make-posters.py)
+- BUGS fixed during QA: nested <h1> (GlitchTitle now supports as="span", hero uses one h1 with aria-label); dev-overlay 3 Issues (fixed by the placeholder clips killing the expected 404s + h1 fix); hero setMounted lint error (React hooks rule) → removed, cue-fade CSS instead
+- VERIFIED desktop 1440x900: hero name/frame/nav/fallback grid; scrub PROVEN (video.currentTime 1.50s at top → 2.95s at 50% page, paused, scroll-driven); all 7 scenes screenshot-verified; nav active states correct per section and clear at top; SEND EMAIL click → "EMAIL COPIED ✓"; mailto + wa.me targets _blank; stats count-up renders
+- VERIFIED mobile iPhone 14 (390x844): monitor frame absent, autoplay loop (videoPaused:false), name fits 350<390 no overflow, compact scrollable nav row
+- bun run lint clean; console clean (HMR/React-DevTools info only); zero page errors
+- Screenshots: scripts/verify/c1..c11 (hero, about, services, skills, process, projects, contact, mobile x2, about-stats)
+
+Stage Summary:
+- The portfolio is now a scroll-driven film inside a curved monitor frame: cyan cyberpunk palette, glitch titles, pixel-dissolve transitions, scrubbed scene videos with neon-grid fallbacks, Lenis smooth scroll — every piece of original content, link and SEO tag preserved

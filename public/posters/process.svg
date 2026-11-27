@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#0a1622"/>
+      <stop offset="55%" stop-color="#050a12"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#22d3ee" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <line x1="579" y1="374" x2="-384" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="584" y1="374" x2="-291" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="590" y1="374" x2="-198" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="595" y1="374" x2="-105" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="601" y1="374" x2="-12" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="606" y1="374" x2="81" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="612" y1="374" x2="175" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="618" y1="374" x2="268" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="623" y1="374" x2="361" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="629" y1="374" x2="454" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="634" y1="374" x2="547" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="640" y1="374" x2="640" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="646" y1="374" x2="733" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="651" y1="374" x2="826" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="657" y1="374" x2="919" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="662" y1="374" x2="1012" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="668" y1="374" x2="1105" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="674" y1="374" x2="1199" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="679" y1="374" x2="1292" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="685" y1="374" x2="1385" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="690" y1="374" x2="1478" y2="720" stroke="#22d3ee" stroke-opacity="0.1"/>
+  <line x1="696" y1="374" x2="1571" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="701" y1="374" x2="1664" y2="720" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="0" y1="375" x2="1280" y2="375" stroke="#22d3ee" stroke-opacity="0.03"/>
+  <line x1="0" y1="381" x2="1280" y2="381" stroke="#22d3ee" stroke-opacity="0.06"/>
+  <line x1="0" y1="394" x2="1280" y2="394" stroke="#22d3ee" stroke-opacity="0.09"/>
+  <line x1="0" y1="416" x2="1280" y2="416" stroke="#22d3ee" stroke-opacity="0.12"/>
+  <line x1="0" y1="449" x2="1280" y2="449" stroke="#22d3ee" stroke-opacity="0.16"/>
+  <line x1="0" y1="495" x2="1280" y2="495" stroke="#22d3ee" stroke-opacity="0.19"/>
+  <line x1="0" y1="554" x2="1280" y2="554" stroke="#22d3ee" stroke-opacity="0.22"/>
+  <line x1="0" y1="629" x2="1280" y2="629" stroke="#22d3ee" stroke-opacity="0.25"/>
+  <rect x="0" y="374" width="1280" height="2" fill="#22d3ee" opacity="0.5"/>
+  <rect x="0" y="343" width="1280" height="60" fill="url(#line)" opacity="0.4"/>
+  <text x="640" y="216" font-family="monospace" font-size="26" letter-spacing="14" fill="#67e8f9" opacity="0.85" text-anchor="middle">SCENE 04 — WORKING PROTOCOL</text>
+  <text x="640" y="260" font-family="monospace" font-size="13" letter-spacing="6" fill="#3b7f96" text-anchor="middle">AWAITING FOOTAGE / PUBLIC/VIDEOS/process.MP4</text>
+</svg>
