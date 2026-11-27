@@ -60,9 +60,9 @@ export default function NeonGrid({
 
       // horizon glow
       const glow = ctx.createLinearGradient(0, horizon - 30, 0, horizon + 30);
-      glow.addColorStop(0, "rgba(34,211,238,0)");
-      glow.addColorStop(0.5, "rgba(34,211,238,0.22)");
-      glow.addColorStop(1, "rgba(34,211,238,0)");
+      glow.addColorStop(0, "rgba(0,255,157,0)");
+      glow.addColorStop(0.5, "rgba(0,255,157,0.22)");
+      glow.addColorStop(1, "rgba(0,255,157,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, horizon - 30, w, 60);
       ctx.strokeStyle = "rgba(103,232,249,0.5)";
@@ -76,7 +76,7 @@ export default function NeonGrid({
       const rays = 22;
       for (let i = -rays; i <= rays; i++) {
         const spread = (i / rays) * (w * 0.85);
-        ctx.strokeStyle = `rgba(34,211,238,${0.05 + (Math.abs(i) % 3 === 0 ? 0.06 : 0)})`;
+        ctx.strokeStyle = `rgba(0,255,157,${0.05 + (Math.abs(i) % 3 === 0 ? 0.06 : 0)})`;
         ctx.beginPath();
         ctx.moveTo(cx + spread * 0.06, horizon);
         ctx.lineTo(cx + spread, h);
@@ -90,7 +90,7 @@ export default function NeonGrid({
         const f = (time + i / rows) % 1;
         const y = horizon + (h - horizon) * Math.pow(f, 2.6);
         const a = Math.pow(f, 1.4) * 0.3;
-        ctx.strokeStyle = `rgba(34,211,238,${a.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(0,255,157,${a.toFixed(3)})`;
         ctx.lineWidth = f > 0.92 ? 1.6 : 1;
         ctx.beginPath();
         ctx.moveTo(0, y);

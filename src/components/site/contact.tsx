@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { Check, Mail, MessageCircle } from "lucide-react";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import Reveal from "@/components/cinema/reveal";
 import { identity, socials } from "@/config/portfolio";
@@ -34,7 +33,6 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative flex flex-col overflow-hidden pb-8 pt-24 sm:pt-32">
-      <SceneVideo src="/videos/contact.mp4" poster="/posters/contact.svg" speed={0.7} />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <Reveal className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.32em] text-cyan-300/85">
@@ -101,7 +99,7 @@ export default function Contact() {
                   rel="noreferrer"
                   className="group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-muted-foreground transition-colors hover:text-cyan-200"
                 >
-                  <span className="h-1 w-1 rounded-full bg-cyan-300/60 transition-all group-hover:w-4 group-hover:shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+                  <span className="h-1 w-1 rounded-full bg-cyan-300/60 transition-all group-hover:w-4 group-hover:shadow-[0_0_8px_rgba(0,255,157,0.9)]" />
                   {s.label} ↗
                 </a>
               </li>
@@ -140,7 +138,7 @@ export default function Contact() {
 
       {/* footer */}
       <footer className="relative z-10 mt-auto pt-20">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-cyan-300/10 py-7 font-mono text-[9px] tracking-[0.18em] text-muted-foreground sm:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-cyan-300/10 py-7 font-mono text-[9px] tracking-[0.18em] text-muted-foreground sm:flex-row lg:pr-48">
           <span>
             © 2025 {identity.firstName} {identity.lastName} — ALL SIGNALS RESERVED
           </span>

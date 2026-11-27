@@ -36,28 +36,44 @@
 
 :root {
   --radius: 0.25rem;
-  /* ── DARK CYBERPUNK CINEMA THEME (always dark, neon cyan) ── */
-  --background: #030308;
-  --foreground: #e9eef2;
-  --card: #07080f;
-  --card-foreground: #e9eef2;
-  --popover: #07080f;
-  --popover-foreground: #e9eef2;
-  --primary: #22d3ee;
-  --primary-foreground: #030308;
-  --secondary: #101722;
-  --secondary-foreground: #e9eef2;
-  --muted: #0c1119;
-  --muted-foreground: #8b94a8;
-  --accent: #101722;
-  --accent-foreground: #e9eef2;
+  /* ── DARK CYBERPUNK CINEMA THEME — MINT GREEN (restored per feedback) ── */
+  --background: #050508;
+  --foreground: #e8eaf2;
+  --card: #0a0a12;
+  --card-foreground: #e8eaf2;
+  --popover: #0a0a12;
+  --popover-foreground: #e8eaf2;
+  --primary: #00ff9d;
+  --primary-foreground: #050508;
+  --secondary: #14141f;
+  --secondary-foreground: #e8eaf2;
+  --muted: #12121c;
+  --muted-foreground: #8a90a6;
+  --accent: #14141f;
+  --accent-foreground: #e8eaf2;
   --destructive: #ff3b5c;
-  --border: rgba(34, 211, 238, 0.14);
-  --input: rgba(34, 211, 238, 0.18);
-  --ring: #22d3ee;
-  --neon: #22d3ee;
-  --neon-violet: #67e8f9;
-  --ink: #e9eef2;
+  --border: rgba(0, 255, 157, 0.14);
+  --input: rgba(0, 255, 157, 0.18);
+  --ring: #00ff9d;
+  --neon: #00ff9d;
+  --neon-violet: #34d399;
+  --ink: #e8eaf2;
+}
+
+/* palette swap — the neon is MINT GREEN again: every cyan-* utility
+   used across the cinema components renders in the restored green */
+@theme {
+  --color-cyan-50: #ecfff6;
+  --color-cyan-100: #d2ffe9;
+  --color-cyan-200: #7dffc8;
+  --color-cyan-300: #00ff9d;
+  --color-cyan-400: #00e88c;
+  --color-cyan-500: #00cc7a;
+  --color-cyan-600: #00a863;
+  --color-cyan-700: #00854e;
+  --color-cyan-800: #00633a;
+  --color-cyan-900: #004227;
+  --color-cyan-950: #002115;
 }
 
 @layer base {
@@ -74,7 +90,7 @@
     background-image: none;
   }
   ::selection {
-    background: rgba(34, 211, 238, 0.3);
+    background: rgba(0, 255, 157, 0.3);
     color: #ffffff;
   }
 }
@@ -102,7 +118,7 @@ html.lenis body {
   background: #030308;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.55), rgba(103, 232, 249, 0.4));
+  background: linear-gradient(180deg, rgba(0, 255, 157, 0.55), rgba(103, 232, 249, 0.4));
   border-radius: 99px;
 }
 
@@ -121,17 +137,17 @@ html.lenis body {
   color: transparent;
 }
 .text-outline-cyan {
-  -webkit-text-stroke: 1px rgba(34, 211, 238, 0.55);
+  -webkit-text-stroke: 1px rgba(0, 255, 157, 0.55);
   color: transparent;
 }
 .text-outline-cyan-bright {
   -webkit-text-stroke: 1.5px rgba(103, 232, 249, 0.8);
   color: transparent;
-  filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.35));
+  filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.35));
 }
 
 .gradient-text-cyan {
-  background: linear-gradient(100deg, #eafcff 0%, #a5f3fc 38%, #22d3ee 78%, #67e8f9 100%);
+  background: linear-gradient(100deg, #eafff4 0%, #ccffe6 38%, #00ff9d 78%, #7dffc8 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -154,7 +170,7 @@ html.lenis body {
 .scene-shade {
   background:
     linear-gradient(180deg, rgba(3, 3, 8, 0.82) 0%, rgba(3, 3, 8, 0.42) 30%, rgba(3, 3, 8, 0.38) 62%, rgba(3, 3, 8, 0.88) 100%),
-    radial-gradient(120% 80% at 50% 40%, rgba(34, 211, 238, 0.05), transparent 60%);
+    radial-gradient(120% 80% at 50% 40%, rgba(0, 255, 157, 0.05), transparent 60%);
 }
 
 /* ---------- glass cards ---------- */
@@ -162,44 +178,44 @@ html.lenis body {
   background: linear-gradient(160deg, rgba(10, 14, 24, 0.72), rgba(6, 9, 16, 0.6));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(0, 255, 157, 0.14);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
 }
 .glass-card:hover {
-  border-color: rgba(34, 211, 238, 0.45);
+  border-color: rgba(0, 255, 157, 0.45);
   box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.12),
-    0 0 34px rgba(34, 211, 238, 0.14),
-    inset 0 0 30px rgba(34, 211, 238, 0.04);
+    0 0 0 1px rgba(0, 255, 157, 0.12),
+    0 0 34px rgba(0, 255, 157, 0.14),
+    inset 0 0 30px rgba(0, 255, 157, 0.04);
   transform: translateY(-3px);
 }
 
 .project-card:hover {
   box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.2),
-    0 0 44px rgba(34, 211, 238, 0.18),
-    inset 0 0 34px rgba(34, 211, 238, 0.05);
+    0 0 0 1px rgba(0, 255, 157, 0.2),
+    0 0 44px rgba(0, 255, 157, 0.18),
+    inset 0 0 34px rgba(0, 255, 157, 0.05);
 }
 
 .chip {
-  border: 1px solid rgba(34, 211, 238, 0.22);
-  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid rgba(0, 255, 157, 0.22);
+  background: rgba(0, 255, 157, 0.06);
   color: rgba(165, 243, 252, 0.9);
   padding: 3px 9px;
   transition: background 0.3s ease, border-color 0.3s ease;
 }
 .chip:hover {
-  background: rgba(34, 211, 238, 0.14);
-  border-color: rgba(34, 211, 238, 0.5);
+  background: rgba(0, 255, 157, 0.14);
+  border-color: rgba(0, 255, 157, 0.5);
 }
 
 /* ---------- portrait frame ---------- */
 .portrait-frame {
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  border: 1px solid rgba(0, 255, 157, 0.3);
   box-shadow:
     0 0 0 6px rgba(3, 6, 12, 0.9),
-    0 0 0 7px rgba(34, 211, 238, 0.18),
-    0 0 44px rgba(34, 211, 238, 0.14);
+    0 0 0 7px rgba(0, 255, 157, 0.18),
+    0 0 44px rgba(0, 255, 157, 0.14);
 }
 .portrait-frame::after {
   content: "";
@@ -207,14 +223,14 @@ html.lenis body {
   inset: 0;
   pointer-events: none;
   background:
-    repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.045) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(0, 255, 157, 0.045) 0 1px, transparent 1px 4px),
     linear-gradient(180deg, transparent 62%, rgba(3, 6, 12, 0.65) 100%);
 }
 
 /* ---------- level bars ---------- */
 .level-fill {
-  background: linear-gradient(90deg, #0ea5c9, #22d3ee 55%, #a5f3fc);
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+  background: linear-gradient(90deg, #00c878, #00ff9d 55%, #ccffe6);
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.55);
 }
 
 /* ---------- nav ---------- */
@@ -222,7 +238,7 @@ html.lenis body {
   background: rgba(3, 4, 9, 0.55);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(34, 211, 238, 0.1);
+  border-bottom: 1px solid rgba(0, 255, 157, 0.1);
 }
 .nav-link {
   position: relative;
@@ -237,52 +253,52 @@ html.lenis body {
   bottom: 0;
   height: 1px;
   width: 100%;
-  background: #22d3ee;
-  box-shadow: 0 0 8px rgba(34, 211, 238, 0.9);
+  background: #00ff9d;
+  box-shadow: 0 0 8px rgba(0, 255, 157, 0.9);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.3s ease;
 }
 .nav-link:hover {
-  color: #a5f3fc;
+  color: #ccffe6;
 }
 .nav-link-active {
-  color: #22d3ee;
-  text-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+  color: #00ff9d;
+  text-shadow: 0 0 10px rgba(0, 255, 157, 0.6);
 }
 .nav-link-active::after {
   transform: scaleX(1);
 }
 
 .hire-btn {
-  border: 1px solid rgba(34, 211, 238, 0.5);
-  background: rgba(34, 211, 238, 0.1);
-  color: #a5f3fc;
+  border: 1px solid rgba(0, 255, 157, 0.5);
+  background: rgba(0, 255, 157, 0.1);
+  color: #ccffe6;
   padding: 8px 18px;
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.22);
+  box-shadow: 0 0 16px rgba(0, 255, 157, 0.22);
   transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
 }
 .hire-btn:hover {
-  background: rgba(34, 211, 238, 0.22);
+  background: rgba(0, 255, 157, 0.22);
   color: #ffffff;
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.45);
+  box-shadow: 0 0 30px rgba(0, 255, 157, 0.45);
 }
 
 /* ---------- big CTA buttons ---------- */
 .btn-primary {
-  border: 1px solid rgba(34, 211, 238, 0.65);
-  background: rgba(34, 211, 238, 0.14);
-  color: #eafcff;
+  border: 1px solid rgba(0, 255, 157, 0.65);
+  background: rgba(0, 255, 157, 0.14);
+  color: #eafff4;
   box-shadow:
-    0 0 24px rgba(34, 211, 238, 0.3),
-    inset 0 0 18px rgba(34, 211, 238, 0.08);
+    0 0 24px rgba(0, 255, 157, 0.3),
+    inset 0 0 18px rgba(0, 255, 157, 0.08);
   transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 .btn-primary:hover {
-  background: rgba(34, 211, 238, 0.26);
+  background: rgba(0, 255, 157, 0.26);
   box-shadow:
-    0 0 44px rgba(34, 211, 238, 0.5),
-    inset 0 0 24px rgba(34, 211, 238, 0.14);
+    0 0 44px rgba(0, 255, 157, 0.5),
+    inset 0 0 24px rgba(0, 255, 157, 0.14);
   transform: translateY(-2px);
 }
 .btn-ghost {
@@ -292,28 +308,28 @@ html.lenis body {
   transition: border-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
 }
 .btn-ghost:hover {
-  border-color: rgba(34, 211, 238, 0.5);
-  color: #a5f3fc;
-  box-shadow: 0 0 24px rgba(34, 211, 238, 0.18);
+  border-color: rgba(0, 255, 157, 0.5);
+  color: #ccffe6;
+  box-shadow: 0 0 24px rgba(0, 255, 157, 0.18);
 }
 
 /* ---------- progress bar ---------- */
 .progress-fill {
-  background: linear-gradient(90deg, #0ea5c9, #22d3ee, #a5f3fc);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.8), 0 0 26px rgba(34, 211, 238, 0.4);
+  background: linear-gradient(90deg, #00c878, #00ff9d, #ccffe6);
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.8), 0 0 26px rgba(0, 255, 157, 0.4);
 }
 
 /* ---------- monitor / cockpit frame ---------- */
 .monitor-bezel {
   box-shadow:
     0 0 0 12px rgba(4, 5, 10, 0.96),
-    0 0 0 13px rgba(34, 211, 238, 0.2),
+    0 0 0 13px rgba(0, 255, 157, 0.2),
     0 0 0 26px rgba(3, 3, 8, 0.9),
     inset 0 0 40px rgba(0, 0, 0, 0.85);
 }
 .monitor-sheen {
   background:
-    radial-gradient(130% 70% at 50% -8%, rgba(210, 246, 255, 0.055), transparent 46%),
+    radial-gradient(130% 70% at 50% -8%, rgba(234, 255, 244, 0.055), transparent 46%),
     radial-gradient(90% 110% at 50% 115%, rgba(3, 3, 8, 0.5), transparent 52%);
 }
 .rec-dot {
@@ -340,7 +356,7 @@ html.lenis body {
   opacity: 0.45;
   background: repeating-linear-gradient(
     0deg,
-    rgba(34, 211, 238, 0.028) 0 1px,
+    rgba(0, 255, 157, 0.028) 0 1px,
     transparent 1px 3px
   );
 }
@@ -369,7 +385,7 @@ html.lenis body {
 .glitch-title {
   position: relative;
   text-shadow:
-    0 0 26px rgba(34, 211, 238, 0.12),
+    0 0 26px rgba(0, 255, 157, 0.12),
     0 2px 22px rgba(0, 0, 0, 0.85);
 }
 .glitch-title::before,
@@ -385,7 +401,7 @@ html.lenis body {
   animation: glitch-slam 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .glitch-title.glitch-slam::before {
-  color: #22d3ee;
+  color: #00ff9d;
   animation: rgb-shift-l 0.4s steps(2, jump-none) 2;
 }
 .glitch-title.glitch-slam::after {
@@ -414,9 +430,9 @@ html.lenis body {
 
 /* hero name accent line */
 .name-line-accent {
-  color: #67e8f9;
+  color: #7dffc8;
   text-shadow:
-    0 0 32px rgba(34, 211, 238, 0.4),
+    0 0 32px rgba(0, 255, 157, 0.4),
     0 2px 26px rgba(0, 0, 0, 0.9);
 }
 
@@ -434,13 +450,13 @@ html.lenis body {
 .glitch-x.glitch-x-active::before {
   background:
     linear-gradient(180deg, rgba(220, 250, 255, 0.1) 0%, transparent 12%),
-    rgba(34, 211, 238, 0.07);
+    rgba(0, 255, 157, 0.07);
   animation: glitch-x-flash 0.42s steps(3, jump-none) both;
 }
 .glitch-x.glitch-x-active::after {
   background: repeating-linear-gradient(
     0deg,
-    rgba(34, 211, 238, 0.16) 0 2px,
+    rgba(0, 255, 157, 0.16) 0 2px,
     transparent 2px 7px
   );
   animation: glitch-x-sweep 0.42s steps(6, jump-none) both;
@@ -466,8 +482,8 @@ html.x-blast main {
 /* ---------- tech grid backdrop (projects scene) ---------- */
 .tech-grid-cyan {
   background-image:
-    linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(0, 255, 157, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 157, 0.05) 1px, transparent 1px);
   background-size: 54px 54px;
   mask-image: radial-gradient(ellipse 92% 74% at 50% 40%, black 28%, transparent 78%);
   -webkit-mask-image: radial-gradient(ellipse 92% 74% at 50% 40%, black 28%, transparent 78%);
@@ -475,11 +491,11 @@ html.x-blast main {
 
 /* ---------- process rail ---------- */
 .process-rail {
-  background: linear-gradient(180deg, #22d3ee, #a5f3fc);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+  background: linear-gradient(180deg, #00ff9d, #ccffe6);
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
 }
 .process-node {
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.25);
 }
 
 /* ---------- misc ---------- */
@@ -495,7 +511,7 @@ html.x-blast main {
 .scroll-cue-line {
   width: 1px;
   height: 44px;
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.9), transparent);
+  background: linear-gradient(180deg, rgba(0, 255, 157, 0.9), transparent);
   animation: scroll-drip 1.8s ease-in-out infinite;
 }
 .cue-fade {

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import Reveal from "@/components/cinema/reveal";
 import { setupGsap } from "@/lib/gsap-setup";
@@ -56,7 +55,6 @@ function Stat({ value, suffix, label, delay }: { value: number; suffix: string; 
 export default function About() {
   return (
     <section id="about" className="relative overflow-hidden py-24 sm:py-32">
-      <SceneVideo src="/videos/about.mp4" poster="/posters/about.svg" speed={0.8} />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         {/* scene label */}
@@ -83,7 +81,7 @@ export default function About() {
 
             <Reveal delay={0.18}>
               <div className="mt-8 flex items-center gap-4">
-                <span aria-hidden="true" className="h-8 w-1 rounded-full bg-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.7)]" />
+                <span aria-hidden="true" className="h-8 w-1 rounded-full bg-cyan-300 shadow-[0_0_14px_rgba(0,255,157,0.7)]" />
                 <p className="font-display text-xl tracking-wide text-cyan-200 sm:text-2xl">
                   “{about.quote}”
                 </p>

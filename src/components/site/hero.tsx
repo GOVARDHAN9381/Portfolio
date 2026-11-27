@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import { setupGsap, lenisRef } from "@/lib/gsap-setup";
 import { identity } from "@/config/portfolio";
@@ -44,7 +43,6 @@ export default function Hero() {
 
   return (
     <section id="top" className="relative flex min-h-svh flex-col justify-center overflow-hidden">
-      <SceneVideo src="/videos/hero.mp4" poster="/posters/hero.svg" eager speed={1} />
 
       <div ref={metaRef} className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-28 sm:px-8">
         {/* top meta row */}
@@ -99,7 +97,7 @@ export default function Hero() {
       <a
         href="#about"
         onClick={scrollDown}
-        className="cue-fade absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[9px] tracking-[0.34em] text-cyan-200/70 transition-colors hover:text-cyan-100"
+        className="cue-fade absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[9px] tracking-[0.34em] text-cyan-200/70 transition-colors hover:text-cyan-100 sm:flex"
       >
         SCROLL TO ENTER
         <span aria-hidden="true" className="scroll-cue-line" />

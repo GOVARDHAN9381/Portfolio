@@ -56,11 +56,11 @@ function mulberry32(seed: number) {
 }
 
 /* ── piecewise scroll progress measured from real section offsets ── */
-const SECTION_IDS = ["top", "about", "journey", "works", "arsenal", "transmit"];
-let breaks: number[] = [0, 0.16, 0.34, 0.52, 0.72, 1];
+const SECTION_IDS = ["top", "about", "services", "skills", "process", "projects", "contact"];
+let breaks: number[] = [0, 0.14, 0.3, 0.46, 0.62, 0.8, 1];
 /* unwarped tops for the LEVEL label — camera path may stretch the
    last segment, but the label must flip when the real section does */
-let levelBreaks: number[] = [0, 0.16, 0.34, 0.52, 0.72, 0.94];
+let levelBreaks: number[] = [0, 0.14, 0.3, 0.46, 0.62, 0.8, 0.95];
 
 function measureBreakpoints() {
   if (typeof document === "undefined") return;
@@ -627,15 +627,16 @@ function useWorldListeners() {
   }, []);
 }
 
-/* descent HUD — SIX LEVELS of percentage: the label names the
-   level you are inside (SURFACE → TRANSMIT), the % shows depth
+/* descent HUD — SEVEN LEVELS of percentage: the label names the
+   scene you are inside (SURFACE → TRANSMIT), the % shows depth
    inside the whole run, and the bar carries level tick marks. */
 const LEVEL_NAMES = [
   "SURFACE",
   "IDENTITY",
-  "JOURNEY",
-  "WORKS",
+  "SERVICES",
   "ARSENAL",
+  "PROTOCOL",
+  "EVIDENCE",
   "TRANSMIT",
 ];
 
@@ -656,7 +657,7 @@ export function ScrollHud() {
           world.sp < 0.02
             ? "SCROLL TO GO UNDER"
             : `DESCENDING — ${LEVEL_NAMES[li]}`;
-      if (lvl.current) lvl.current.textContent = `LVL ${String(li + 1).padStart(2, "0")}/06`;
+      if (lvl.current) lvl.current.textContent = `LVL ${String(li + 1).padStart(2, "0")}/07`;
       if (bar.current) bar.current.style.height = `${world.sp * 100}%`;
       raf = requestAnimationFrame(tick);
     };
@@ -667,7 +668,7 @@ export function ScrollHud() {
   return (
     <div
       aria-hidden="true"
-      className="fixed bottom-7 right-6 z-40 flex items-end gap-3 sm:right-9"
+      className="fixed bottom-16 right-12 z-40 flex items-end gap-3"
     >
       <div className="flex flex-col items-end gap-1">
         <span ref={label} className="font-hud text-[9px] text-foreground/70">
@@ -677,7 +678,7 @@ export function ScrollHud() {
           0%
         </span>
         <span ref={lvl} className="font-hud text-[8px] text-emerald-300/60">
-          LVL 01/06
+          LVL 01/07
         </span>
       </div>
       <div className="relative mb-0.5 h-16 w-px overflow-visible bg-white/12">

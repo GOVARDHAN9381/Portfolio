@@ -1,7 +1,6 @@
 "use client";
 
 import { Layers, Brain, ShieldCheck, CloudCog } from "lucide-react";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import Reveal from "@/components/cinema/reveal";
 import { services } from "@/config/portfolio";
@@ -19,7 +18,6 @@ const ICONS = {
 export default function Services() {
   return (
     <section id="services" className="relative overflow-hidden py-24 sm:py-32">
-      <SceneVideo src="/videos/services.mp4" poster="/posters/services.svg" speed={1.15} />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <Reveal className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.32em] text-cyan-300/85">
@@ -39,7 +37,7 @@ export default function Services() {
               <Reveal key={s.index} delay={i * 0.08} className="h-full">
                 <article className="glass-card group relative flex h-full flex-col p-6">
                   <div className="mb-5 flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center border border-cyan-300/25 bg-cyan-300/5 text-cyan-300 transition-all duration-300 group-hover:border-cyan-300/60 group-hover:shadow-[0_0_18px_rgba(34,211,238,0.35)]">
+                    <span className="flex h-11 w-11 items-center justify-center border border-cyan-300/25 bg-cyan-300/5 text-cyan-300 transition-all duration-300 group-hover:border-cyan-300/60 group-hover:shadow-[0_0_18px_rgba(0,255,157,0.35)]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="font-display text-3xl text-foreground/15 transition-colors duration-300 group-hover:text-cyan-300/40">

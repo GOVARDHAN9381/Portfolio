@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import Reveal from "@/components/cinema/reveal";
 import { setupGsap } from "@/lib/gsap-setup";
@@ -61,7 +60,6 @@ export default function Process() {
 
   return (
     <section id="process" className="relative overflow-hidden py-24 sm:py-32">
-      <SceneVideo src="/videos/process.mp4" poster="/posters/process.svg" speed={0.9} />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <Reveal className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.32em] text-cyan-300/85">
@@ -90,7 +88,7 @@ export default function Process() {
                 aria-hidden="true"
                 className="process-node absolute left-0 top-3 flex h-[15px] w-[15px] items-center justify-center rounded-full border border-cyan-300/60 bg-[#04070d]"
               >
-                <span className="h-[5px] w-[5px] rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
+                <span className="h-[5px] w-[5px] rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(0,255,157,0.9)]" />
               </span>
 
               <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">

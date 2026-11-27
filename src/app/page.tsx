@@ -2,6 +2,8 @@ import SmoothScroll from "@/components/cinema/smooth-scroll";
 import ProgressBar from "@/components/cinema/progress-bar";
 import MonitorFrame from "@/components/cinema/monitor-frame";
 import GlitchTransitionDirector from "@/components/cinema/glitch-transition";
+import { ScrollWorld, ScrollHud } from "@/components/portfolio/three/scroll-world";
+import CursorStars from "@/components/portfolio/cursor-stars";
 import Nav from "@/components/site/nav";
 import Hero from "@/components/site/hero";
 import About from "@/components/site/about";
@@ -14,6 +16,9 @@ import Contact from "@/components/site/contact";
 export default function Page() {
   return (
     <SmoothScroll>
+      {/* the persistent 3D world — scroll drives the camera descent (restored) */}
+      <ScrollWorld />
+
       {/* cinema chrome */}
       <ProgressBar />
       <MonitorFrame />
@@ -22,10 +27,14 @@ export default function Page() {
       <div className="crt-vignette" aria-hidden="true" />
       <div className="film-grain" aria-hidden="true" />
 
+      {/* cursor star swarm */}
+      <CursorStars />
+
       <Nav />
+      <ScrollHud />
 
       {/* one long film: every section is a scene inside the monitor frame */}
-      <main className="relative">
+      <main className="relative z-10">
         <Hero />
         <About />
         <Services />

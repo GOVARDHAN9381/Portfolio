@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import SceneVideo from "@/components/cinema/scene-video";
 import GlitchTitle from "@/components/cinema/glitch-title";
 import Reveal from "@/components/cinema/reveal";
 import { setupGsap } from "@/lib/gsap-setup";
@@ -77,7 +76,6 @@ function LevelBar({ name, level, delay }: { name: string; level: number; delay: 
 export default function Skills() {
   return (
     <section id="skills" className="relative overflow-hidden py-24 sm:py-32">
-      <SceneVideo src="/videos/skills.mp4" poster="/posters/skills.svg" speed={1.9} />
 
       {/* fast tech marquees — the "fast-moving scene" energy */}
       <div className="relative z-10 mb-14 border-y border-cyan-300/10 bg-black/35 py-4 backdrop-blur-[2px]">

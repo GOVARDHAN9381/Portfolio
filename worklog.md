@@ -295,3 +295,21 @@ Work Log:
 
 Stage Summary:
 - The portfolio is now a scroll-driven film inside a curved monitor frame: cyan cyberpunk palette, glitch titles, pixel-dissolve transitions, scrubbed scene videos with neon-grid fallbacks, Lenis smooth scroll — every piece of original content, link and SEO tag preserved
+
+---
+Task ID: 15
+Agent: Main agent (Z.ai)
+Task: v8.1 — restore mint-green palette + the 3D world (keep the cinematic redesign)
+
+Work Log:
+- User feedback: texts + cinematic design are OK, but restore the previous GREEN background/theme and the 3D model
+- Palette: swapped every cyan reference back to mint — rgba(34,211,238)->rgba(0,255,157), #22d3ee->#00ff9d, #67e8f9->#7dffc8, #a5f3fc->#ccffe6, #0ea5c9->#00c878, #eafcff->#eafff4 across globals.css + site/cinema components (arbitrary shadow values); :root reverted to previous tokens (#050508 bg, #0a0a12 card, emerald neon-violet); added a Tailwind @theme override redefining the cyan-* scale as mint values so every text-cyan-/bg-cyan-/border-cyan- utility renders green without renaming classes
+- 3D world: ScrollWorld + ScrollHud remounted in page.tsx as the fixed global background (z-0, main z-10) + CursorStars swarm re-added; scene-video mounts removed from all 7 sections (the WebGL world is the film again); projects tech-grid/radial overlays removed so the world shows through; scroll-world piecewise mapping updated to the new section order (top/about/services/skills/process/projects/contact), LEVEL_NAMES = SURFACE/IDENTITY/SERVICES/ARSENAL/PROTOCOL/EVIDENCE/TRANSMIT, HUD LVL 0X/07
+- Overlap fixes: ScrollHud moved to bottom-16 right-12 + contact footer lg:pr-48 (BACK TO TOP no longer collides with HUD at full scroll); hero SCROLL TO ENTER cue hidden on mobile (hidden sm:flex) where it collided with the HUD
+- Verified desktop 1440x900: hero (green sphere rim, monoliths, star field, rings, green glowing name, HUD SCROLL TO GO UNDER 0% LVL 01/07), skills (green bars + DESCENDING — ARSENAL 52% LVL 04/07), projects (world visible through cards, EVIDENCE 86% LVL 06/07), contact (deep-core glow, TRANSMIT 100% LVL 07/07, footer clear); mobile iPhone 14: no frame, green sphere hero, compact nav, HUD present, cue hidden
+- bun run lint clean; console clean; zero page errors
+- Screenshots: scripts/verify/g1..g7
+- NOTE: scene videos + neon-grid remain in the codebase but unmounted — say the word to re-enable scroll-scrubbed footage per section
+
+Stage Summary:
+- The cinematic redesign now runs on the restored mint-green identity with the full three.js descent world back as the global backdrop — glitch titles, monitor frame, Lenis smooth scroll and all new scenes intact

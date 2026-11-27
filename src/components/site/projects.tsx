@@ -12,12 +12,7 @@ import { projects } from "@/config/portfolio";
 export default function Projects() {
   return (
     <section id="projects" className="relative overflow-hidden py-24 sm:py-32">
-      {/* no video in the spec for this scene — static evidence backdrop */}
-      <div aria-hidden="true" className="tech-grid-cyan absolute inset-0" />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_35%,rgba(34,211,238,0.07),transparent_70%)]"
-      />
+      {/* the 3D world shows straight through this scene */}
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <Reveal className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.32em] text-cyan-300/85">
@@ -63,7 +58,7 @@ export default function Projects() {
                     href={p.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200 transition-all hover:text-cyan-100 hover:drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                    className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200 transition-all hover:text-cyan-100 hover:drop-shadow-[0_0_8px_rgba(0,255,157,0.8)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     LIVE
