@@ -4,6 +4,9 @@ import MonitorFrame from "@/components/cinema/monitor-frame";
 import GlitchTransitionDirector from "@/components/cinema/glitch-transition";
 import { ScrollWorld, ScrollHud } from "@/components/portfolio/three/scroll-world";
 import CursorStars from "@/components/portfolio/cursor-stars";
+import Terminal from "@/components/site/terminal";
+import MatrixRain from "@/components/site/matrix-rain";
+import Extras from "@/components/site/extras";
 import Nav from "@/components/site/nav";
 import Hero from "@/components/site/hero";
 import About from "@/components/site/about";
@@ -29,6 +32,11 @@ export default function Page() {
 
       {/* cursor star swarm */}
       <CursorStars />
+
+      {/* NGR-OS terminal · matrix rain · konami overdrive */}
+      <Terminal />
+      <MatrixRain />
+      <Extras />
 
       <Nav />
       <ScrollHud />

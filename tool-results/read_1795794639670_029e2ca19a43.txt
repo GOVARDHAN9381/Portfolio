@@ -1,0 +1,768 @@
+     1→"use client";
+     2→
+     3→import {
+     4→  Component,
+     5→  Suspense,
+     6→  memo,
+     7→  useEffect,
+     8→  useMemo,
+     9→  useRef,
+    10→  type ReactNode,
+    11→} from "react";
+    12→import { Canvas, useFrame } from "@react-three/fiber";
+    13→import { Sparkles } from "@react-three/drei";
+    14→import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+    15→import * as THREE from "three";
+    16→
+    17→/* ════════════════════════════════════════════════════════════════════
+    18→   THE WORLD  — one persistent WebGL scene behind the whole page.
+    19→   Scroll drives a cinematic camera descent: surface (hero sphere
+    20→   between dark monoliths) → through a portal ring → deep void core.
+    21→   Peachworlds-style "scroll to go under".
+    22→   ════════════════════════════════════════════════════════════════════ */
+    23→
+    24→/* shared mutable state — written by DOM listeners, read in useFrame.
+    25→   No react state → zero re-renders at 60fps. */
+    26→const world = {
+    27→  p: 0, // raw scroll progress 0..1 (piecewise over sections)
+    28→  t: 0, // raw scroll ratio 0..1 (unwarped — level lookup)
+    29→  sp: 0, // smoothed progress (damped in useFrame)
+    30→  v: 0, // scroll velocity magnitude 0..1
+    31→  mx: 0, // pointer -1..1
+    32→  my: 0,
+    33→};
+    34→
+    35→/* ── WebGL guard so the page never dies ── */
+    36→class GLBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    37→  state = { failed: false };
+    38→  static getDerivedStateFromError() {
+    39→    return { failed: true };
+    40→  }
+    41→  render() {
+    42→    return this.state.failed ? null : this.props.children;
+    43→  }
+    44→}
+    45→
+    46→/* ── deterministic pseudo-random for rock shapes ── */
+    47→function mulberry32(seed: number) {
+    48→  let a = seed >>> 0;
+    49→  return () => {
+    50→    a |= 0;
+    51→    a = (a + 0x6d2b79f5) | 0;
+    52→    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    53→    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    54→    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    55→  };
+    56→}
+    57→
+    58→/* ── piecewise scroll progress measured from real section offsets ── */
+    59→const SECTION_IDS = ["top", "about", "services", "skills", "process", "projects", "contact"];
+    60→let breaks: number[] = [0, 0.14, 0.3, 0.46, 0.62, 0.8, 1];
+    61→/* unwarped tops for the LEVEL label — camera path may stretch the
+    62→   last segment, but the label must flip when the real section does */
+    63→let levelBreaks: number[] = [0, 0.14, 0.3, 0.46, 0.62, 0.8, 0.95];
+    64→
+    65→function measureBreakpoints() {
+    66→  if (typeof document === "undefined") return;
+    67→  const vh = window.innerHeight;
+    68→  const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    69→  const tops = SECTION_IDS.map((id) => {
+    70→    const el = document.getElementById(id);
+    71→    return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY) : 0;
+    72→  });
+    73→  breaks = tops.map((t) => Math.min(1, t / max));
+    74→  breaks[0] = 0;
+    75→  breaks[breaks.length - 1] = Math.min(1, breaks[breaks.length - 1] || 1);
+    76→  if (breaks[breaks.length - 1] < 0.98) breaks[breaks.length - 1] = 1;
+    77→  levelBreaks = tops.map((t) => Math.min(1, t / max));
+    78→  levelBreaks[0] = 0;
+    79→}
+    80→
+    81→/* which level does a raw scroll ratio sit in? */
+    82→function levelFromT(t: number) {
+    83→  for (let i = 0; i < levelBreaks.length - 1; i++) {
+    84→    if (t < levelBreaks[i + 1]) return i;
+    85→  }
+    86→  return levelBreaks.length - 1;
+    87→}
+    88→
+    89→function progressFromScroll(y: number, max: number) {
+    90→  const t = Math.min(1, Math.max(0, y / max));
+    91→  for (let i = 0; i < breaks.length - 1; i++) {
+    92→    if (t <= breaks[i + 1] || i === breaks.length - 2) {
+    93→      const seg = Math.max(1e-5, breaks[i + 1] - breaks[i]);
+    94→      const local = Math.min(1, Math.max(0, (t - breaks[i]) / seg));
+    95→      return (i + local) / (breaks.length - 1);
+    96→    }
+    97→  }
+    98→  return t;
+    99→}
+   100→
+   101→/* ════════════════════════ THE SPHERE ════════════════════════
+   102→   Near-black glossy body, breathing vertex noise, cinematic rim:
+   103→   white light from above on the surface, green edges below.   */
+   104→const SPHERE_VERT = /* glsl */ `
+   105→  uniform float uTime;
+   106→  uniform float uAmp;
+   107→  varying vec3 vN;
+   108→  varying vec3 vW;
+   109→  void main() {
+   110→    vec3 p = position;
+   111→    float n =
+   112→      sin(p.x * 2.1 + uTime * 0.62) *
+   113→      sin(p.y * 1.7 + uTime * 0.51) *
+   114→      sin(p.z * 2.3 + uTime * 0.58);
+   115→    p += normal * n * uAmp;
+   116→    vN = normalize(normalMatrix * normal);
+   117→    vec4 wp = modelMatrix * vec4(p, 1.0);
+   118→    vW = wp.xyz;
+   119→    gl_Position = projectionMatrix * viewMatrix * wp;
+   120→  }
+   121→`;
+   122→const SPHERE_FRAG = /* glsl */ `
+   123→  uniform vec3 uRimWhite;
+   124→  uniform vec3 uRimGreen;
+   125→  uniform float uGreen;
+   126→  varying vec3 vN;
+   127→  varying vec3 vW;
+   128→  void main() {
+   129→    vec3 N = normalize(vN);
+   130→    vec3 V = normalize(cameraPosition - vW);
+   131→    float fr = pow(1.0 - abs(dot(N, V)), 2.4);
+   132→    float topLight = smoothstep(-0.55, 0.95, N.y);
+   133→    vec3 rim = mix(uRimWhite, uRimGreen, uGreen);
+   134→    vec3 col = vec3(0.010, 0.014, 0.012);
+   135→    col += rim * fr * (0.30 + 0.70 * topLight);
+   136→    col += uRimGreen * fr * 0.55 * uGreen;
+   137→    gl_FragColor = vec4(col, 1.0);
+   138→  }
+   139→`;
+   140→
+   141→function HeroSphere() {
+   142→  const mat = useRef<THREE.ShaderMaterial>(null!);
+   143→  const mesh = useRef<THREE.Mesh>(null!);
+   144→  const uniforms = useMemo(
+   145→    () => ({
+   146→      uTime: { value: 0 },
+   147→      uAmp: { value: 0.035 },
+   148→      uRimWhite: { value: new THREE.Color("#d9efe5") },
+   149→      uRimGreen: { value: new THREE.Color("#00ff9d") },
+   150→      uGreen: { value: 0 },
+   151→    }),
+   152→    []
+   153→  );
+   154→  const amp = useRef(0.035);
+   155→
+   156→  useFrame((state, delta) => {
+   157→    const t = state.clock.elapsedTime;
+   158→    const u = mat.current.uniforms;
+   159→    u.uTime.value = t;
+   160→    // scroll velocity inflates the breathing
+   161→    amp.current = THREE.MathUtils.damp(
+   162→      amp.current,
+   163→      0.035 + Math.min(0.16, world.v * 0.5),
+   164→      3.2,
+   165→      delta
+   166→    );
+   167→    u.uAmp.value = amp.current;
+   168→    // the deeper we go, the greener the rim
+   169→    u.uGreen.value = THREE.MathUtils.clamp(world.sp * 1.6, 0, 1);
+   170→    mesh.current.rotation.y = t * 0.05;
+   171→  });
+   172→
+   173→  return (
+   174→    <mesh ref={mesh} position={[0, 0.62, 0]}>
+   175→      <sphereGeometry args={[1.58, 96, 96]} />
+   176→      <shaderMaterial
+   177→        ref={mat}
+   178→        vertexShader={SPHERE_VERT}
+   179→        fragmentShader={SPHERE_FRAG}
+   180→        uniforms={uniforms}
+   181→      />
+   182→    </mesh>
+   183→  );
+   184→}
+   185→
+   186→/* ════════════════════════ MONOLITH ROCKS ════════════════════════
+   187→   Procedural displaced icosahedra — the dark cliffs framing the
+   188→   sphere, plus shards along the descent and the deep core.       */
+   189→function RockGeometry({ seed, detail = 2 }: { seed: number; detail?: number }) {
+   190→  return useMemo(() => {
+   191→    const g = new THREE.IcosahedronGeometry(1, detail);
+   192→    const pos = g.attributes.position;
+   193→    const v = new THREE.Vector3();
+   194→    const rnd = mulberry32(seed);
+   195→    for (let i = 0; i < pos.count; i++) {
+   196→      v.fromBufferAttribute(pos, i);
+   197→      const n = v.clone().normalize();
+   198→      const d =
+   199→        0.34 *
+   200→          (Math.sin(n.x * 3.1 + seed) *
+   201→            Math.sin(n.y * 2.7 + seed * 1.3) *
+   202→            Math.sin(n.z * 3.7 + seed * 0.7)) +
+   203→        0.14 * Math.sin(n.x * 8.0 + seed) * Math.sin(n.z * 9.0 + seed);
+   204→      v.multiplyScalar(1 + d + (rnd() - 0.5) * 0.06);
+   205→      pos.setXYZ(i, v.x, v.y, v.z);
+   206→    }
+   207→    g.computeVertexNormals();
+   208→    return g;
+   209→  }, [seed, detail]);
+   210→}
+   211→
+   212→function Rock({
+   213→  seed,
+   214→  position,
+   215→  scale,
+   216→  rotation = [0, 0, 0],
+   217→  detail = 2,
+   218→}: {
+   219→  seed: number;
+   220→  position: [number, number, number];
+   221→  scale: [number, number, number];
+   222→  rotation?: [number, number, number];
+   223→  detail?: number;
+   224→}) {
+   225→  const geo = RockGeometry({ seed, detail });
+   226→  const ref = useRef<THREE.Mesh>(null!);
+   227→  useFrame((state) => {
+   228→    ref.current.rotation.y =
+   229→      rotation[1] + Math.sin(state.clock.elapsedTime * 0.08 + seed) * 0.05;
+   230→  });
+   231→  return (
+   232→    <mesh ref={ref} geometry={geo} position={position} scale={scale} rotation={rotation}>
+   233→      <meshStandardMaterial
+   234→        color="#060807"
+   235→        roughness={0.52}
+   236→        metalness={0.22}
+   237→        flatShading
+   238→      />
+   239→    </mesh>
+   240→  );
+   241→}
+   242→
+   243→function Monoliths({ lite }: { lite: boolean }) {
+   244→  return (
+   245→    <group>
+   246→      {/* surface cliffs framing the sphere (reference composition) */}
+   247→      <Rock seed={3.1} position={[-4.9, 0.35, 1.1]} scale={[2.5, 3.6, 2.3]} rotation={[0, 0.4, 0.06]} />
+   248→      <Rock seed={7.7} position={[5.2, -0.75, 2.4]} scale={[2.9, 4.0, 2.6]} rotation={[0, 1.2, -0.08]} />
+   249→      <Rock seed={11.3} position={[-2.9, -1.9, 2.6]} scale={[1.4, 2.2, 1.4]} rotation={[0, 2.1, 0.1]} />
+   250→      <Rock seed={5.9} position={[2.7, -2.4, 3.0]} scale={[1.3, 2.0, 1.3]} rotation={[0, 0.8, -0.12]} />
+   251→
+   252→      {/* shards along the descent */}
+   253→      <Rock seed={13.7} position={[-3.4, -5.2, -1.0]} scale={[1.8, 2.6, 1.8]} rotation={[0, 0.3, 0.15]} />
+   254→      <Rock seed={17.1} position={[3.6, -6.8, -0.5]} scale={[2.0, 3.0, 1.9]} rotation={[0, 1.7, -0.1]} />
+   255→      {!lite && (
+   256→        <Rock seed={19.3} position={[-2.6, -9.6, -1.6]} scale={[1.5, 2.4, 1.5]} rotation={[0, 2.6, 0.08]} />
+   257→      )}
+   258→
+   259→      {/* the deep core monolith — contact destination */}
+   260→      <Rock seed={23.9} position={[0, -15.1, -1.4]} scale={[1.9, 4.6, 1.9]} rotation={[0, 0.5, 0]} detail={3} />
+   261→      <Rock seed={29.7} position={[-2.6, -14.2, -0.4]} scale={[1.1, 2.0, 1.1]} rotation={[0, 1.9, 0.1]} />
+   262→      <Rock seed={31.3} position={[2.4, -14.6, -0.2]} scale={[1.0, 1.8, 1.0]} rotation={[0, 0.9, -0.1]} />
+   263→    </group>
+   264→  );
+   265→}
+   266→
+   267→/* ════════════════════════ PORTAL + CORE GLOW ════════════════════════ */
+   268→function Portal() {
+   269→  const ring = useRef<THREE.Mesh>(null!);
+   270→  const light = useRef<THREE.PointLight>(null!);
+   271→  useFrame((state, delta) => {
+   272→    const base = 0.85 + Math.sin(state.clock.elapsedTime * 1.4) * 0.12;
+   273→    const m = ring.current.material as THREE.MeshBasicMaterial;
+   274→    m.opacity = base * 0.55;
+   275→    light.current.intensity = THREE.MathUtils.damp(
+   276→      light.current.intensity,
+   277→      14 + world.v * 26,
+   278→      3,
+   279→      delta
+   280→    );
+   281→  });
+   282→  return (
+   283→    <group position={[0, -2.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
+   284→      <mesh ref={ring}>
+   285→        <torusGeometry args={[4.2, 0.02, 8, 128]} />
+   286→        <meshBasicMaterial color="#00ff9d" transparent opacity={0.5} />
+   287→      </mesh>
+   288→      <mesh>
+   289→        <torusGeometry args={[4.85, 0.008, 8, 128]} />
+   290→        <meshBasicMaterial color="#eafff4" transparent opacity={0.14} />
+   291→      </mesh>
+   292→      <pointLight ref={light} color="#00ff9d" intensity={11} distance={11} decay={2} />
+   293→    </group>
+   294→  );
+   295→}
+   296→
+   297→function DeepCore() {
+   298→  const light = useRef<THREE.PointLight>(null!);
+   299→  useFrame((state) => {
+   300→    light.current.intensity =
+   301→      26 + Math.sin(state.clock.elapsedTime * 0.9) * 6 + world.v * 18;
+   302→  });
+   303→  return (
+   304→    <group position={[0, -13.6, 0.6]}>
+   305→      <pointLight ref={light} color="#00ff9d" intensity={26} distance={16} decay={2} />
+   306→      <mesh>
+   307→        <sphereGeometry args={[0.16, 20, 20]} />
+   308→        <meshBasicMaterial color="#b0ffd9" />
+   309→      </mesh>
+   310→    </group>
+   311→  );
+   312→}
+   313→
+   314→/* ════════════════════════ MOVING STARS ════════════════════════
+   315→   A living starfield wrapping the descent shaft. Stars rise past
+   316→   the camera (you feel the fall), twinkle per-star, swirl slowly
+   317→   around the axis, and streak faster the quicker you scroll.   */
+   318→const STARS_VERT = /* glsl */ `
+   319→  uniform float uTime;
+   320→  uniform float uDrift;
+   321→  attribute float aSize;
+   322→  attribute float aPhase;
+   323→  attribute vec3 aColor;
+   324→  varying float vAlpha;
+   325→  varying vec3 vColor;
+   326→  void main() {
+   327→    vec3 p = position;
+   328→    // stars climb past the descending camera — infinite wrap recycle
+   329→    float span = 34.0;
+   330→    p.y = mod(position.y + uTime * (0.30 + uDrift) + aPhase * span, span) - 24.0;
+   331→    // slow global swirl around the descent axis
+   332→    float a = uTime * 0.008;
+   333→    float c = cos(a), s = sin(a);
+   334→    p.xz = mat2(c, -s, s, c) * p.xz;
+   335→    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+   336→    float dist = -mv.z;
+   337→    float tw = 0.55 + 0.45 * sin(uTime * (0.9 + aPhase * 1.7) + aPhase * 93.7);
+   338→    vAlpha = tw * mix(0.16, 1.0, smoothstep(52.0, 15.0, dist));
+   339→    vColor = aColor;
+   340→    gl_PointSize = min(aSize * (150.0 / dist), 6.5);
+   341→    gl_Position = projectionMatrix * mv;
+   342→  }
+   343→`;
+   344→const STARS_FRAG = /* glsl */ `
+   345→  varying float vAlpha;
+   346→  varying vec3 vColor;
+   347→  void main() {
+   348→    float d = length(gl_PointCoord - 0.5);
+   349→    float core = smoothstep(0.5, 0.02, d);
+   350→    gl_FragColor = vec4(vColor, core * core * vAlpha);
+   351→  }
+   352→`;
+   353→
+   354→function MovingStars({ lite }: { lite: boolean }) {
+   355→  const mat = useRef<THREE.ShaderMaterial>(null!);
+   356→  const count = lite ? 900 : 2400;
+   357→  const { positions, sizes, phases, colors } = useMemo(() => {
+   358→    const positions = new Float32Array(count * 3);
+   359→    const sizes = new Float32Array(count);
+   360→    const phases = new Float32Array(count);
+   361→    const colors = new Float32Array(count * 3);
+   362→    const rnd = mulberry32(77);
+   363→    const tints = [new THREE.Color("#f4fffa"), new THREE.Color("#eafff4"), new THREE.Color("#7dffc8"), new THREE.Color("#00ff9d")];
+   364→    for (let i = 0; i < count; i++) {
+   365→      const ang = rnd() * Math.PI * 2;
+   366→      const r = 6.5 + Math.pow(rnd(), 0.65) * 46;
+   367→      positions[i * 3] = Math.cos(ang) * r;
+   368→      positions[i * 3 + 1] = -24 + rnd() * 34;
+   369→      positions[i * 3 + 2] = Math.sin(ang) * r * 0.85 - 3;
+   370→      sizes[i] = 0.6 + Math.pow(rnd(), 2.4) * 2.6;
+   371→      phases[i] = rnd();
+   372→      const pick = rnd();
+   373→      const tint = pick < 0.5 ? tints[0] : pick < 0.78 ? tints[1] : pick < 0.94 ? tints[2] : tints[3];
+   374→      colors[i * 3] = tint.r;
+   375→      colors[i * 3 + 1] = tint.g;
+   376→      colors[i * 3 + 2] = tint.b;
+   377→    }
+   378→    return { positions, sizes, phases, colors };
+   379→  }, [count]);
+   380→  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uDrift: { value: 0 } }), []);
+   381→
+   382→  useFrame((state, delta) => {
+   383→    mat.current.uniforms.uTime.value = state.clock.elapsedTime;
+   384→    // scroll velocity makes the starfield streak upward — the fall feels real
+   385→    mat.current.uniforms.uDrift.value = THREE.MathUtils.damp(
+   386→      mat.current.uniforms.uDrift.value,
+   387→      world.v * 2.8,
+   388→      2.4,
+   389→      delta
+   390→    );
+   391→  });
+   392→
+   393→  return (
+   394→    <points frustumCulled={false}>
+   395→      <bufferGeometry>
+   396→        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+   397→        <bufferAttribute attach="attributes-aSize" args={[sizes, 1]} />
+   398→        <bufferAttribute attach="attributes-aPhase" args={[phases, 1]} />
+   399→        <bufferAttribute attach="attributes-aColor" args={[colors, 3]} />
+   400→      </bufferGeometry>
+   401→      <shaderMaterial
+   402→        ref={mat}
+   403→        vertexShader={STARS_VERT}
+   404→        fragmentShader={STARS_FRAG}
+   405→        uniforms={uniforms}
+   406→        transparent
+   407→        depthWrite={false}
+   408→        blending={THREE.AdditiveBlending}
+   409→      />
+   410→    </points>
+   411→  );
+   412→}
+   413→
+   414→/* ════════════════════════ JOURNEY SPINE ════════════════════════
+   415→   Six milestone gates threaded down the void between IDENTITY
+   416→   and WORKS — one per journey phase. The camera dives THROUGH
+   417→   each ring; the nearest gate flares as you pass.             */
+   418→const SPINE_X = 0.3;
+   419→const GATE_YS = [-1.4, -1.92, -2.44, -2.96, -3.48, -4.0];
+   420→const SPINE_SPAN = GATE_YS[GATE_YS.length - 1] - GATE_YS[0];
+   421→
+   422→function SpineGate({
+   423→  y,
+   424→  index,
+   425→  node,
+   426→}: {
+   427→  y: number;
+   428→  index: number;
+   429→  node: boolean;
+   430→}) {
+   431→  const ring = useRef<THREE.Mesh>(null!);
+   432→  const halo = useRef<THREE.Mesh>(null!);
+   433→  const orb = useRef<THREE.Mesh>(null!);
+   434→  const seed = index * 1.7;
+   435→
+   436→  useFrame((state) => {
+   437→    const t = state.clock.elapsedTime;
+   438→    // flare when the camera is close to this gate
+   439→    const d = Math.abs(state.camera.position.y - y);
+   440→    const near = THREE.MathUtils.clamp(1 - d / 2.6, 0, 1);
+   441→    const pulse = 0.5 + Math.sin(t * 1.6 + seed) * 0.14;
+   442→    const m = ring.current.material as THREE.MeshBasicMaterial;
+   443→    m.opacity = 0.16 + pulse * 0.5 * (0.35 + 0.65 * near);
+   444→    const hm = halo.current.material as THREE.MeshBasicMaterial;
+   445→    hm.opacity = 0.05 + near * 0.22;
+   446→    ring.current.rotation.z = t * 0.14 * (index % 2 === 0 ? 1 : -1);
+   447→    halo.current.rotation.z = -t * 0.09;
+   448→    if (orb.current) {
+   449→      const a = t * (0.5 + index * 0.11) + seed;
+   450→      orb.current.position.set(
+   451→        Math.cos(a) * 2.14,
+   452→        Math.sin(a) * 2.14,
+   453→        Math.sin(t * 0.8 + seed) * 0.12
+   454→      );
+   455→      const om = orb.current.material as THREE.MeshBasicMaterial;
+   456→      om.opacity = 0.35 + near * 0.6;
+   457→    }
+   458→  });
+   459→
+   460→  return (
+   461→    <group position={[SPINE_X, y, 0]} rotation={[0, 0, index * 0.22 - 0.5]}>
+   462→      <mesh ref={ring} rotation={[Math.PI / 2, 0, 0]}>
+   463→        <torusGeometry args={[2.05, 0.012, 8, 96]} />
+   464→        <meshBasicMaterial color="#00ff9d" transparent opacity={0.3} />
+   465→      </mesh>
+   466→      <mesh ref={halo} rotation={[Math.PI / 2, 0, 0]}>
+   467→        <torusGeometry args={[2.5, 0.004, 6, 96]} />
+   468→        <meshBasicMaterial color="#eafff4" transparent opacity={0.08} />
+   469→      </mesh>
+   470→      {node && (
+   471→        <mesh ref={orb}>
+   472→          <sphereGeometry args={[0.035, 10, 10]} />
+   473→          <meshBasicMaterial color="#b0ffd9" transparent opacity={0.6} />
+   474→        </mesh>
+   475→      )}
+   476→    </group>
+   477→  );
+   478→}
+   479→
+   480→function JourneySpine({ lite }: { lite: boolean }) {
+   481→  const beam = useRef<THREE.Mesh>(null!);
+   482→  const light = useRef<THREE.PointLight>(null!);
+   483→
+   484→  useFrame((state, delta) => {
+   485→    // a signal travels down the spine as the visitor descends
+   486→    const y = GATE_YS[0] + SPINE_SPAN * THREE.MathUtils.clamp(world.sp * 5, 0, 1);
+   487→    beam.current.position.y = THREE.MathUtils.damp(
+   488→      beam.current.position.y,
+   489→      y,
+   490→      3.5,
+   491→      delta
+   492→    );
+   493→    (beam.current.material as THREE.MeshBasicMaterial).opacity =
+   494→      0.1 + world.v * 0.25;
+   495→    light.current.position.y = beam.current.position.y;
+   496→    light.current.intensity = THREE.MathUtils.damp(
+   497→      light.current.intensity,
+   498→      6 + world.v * 18,
+   499→      3,
+   500→      delta
+   501→    );
+   502→  });
+   503→
+   504→  return (
+   505→    <group>
+   506→      {GATE_YS.map((y, i) => (
+   507→        <SpineGate key={y} y={y} index={i} node={!lite || i % 2 === 0} />
+   508→      ))}
+   509→      {/* data beam threading the gates */}
+   510→      <mesh ref={beam} position={[SPINE_X, GATE_YS[0], 0]}>
+   511→        <cylinderGeometry args={[0.006, 0.006, SPINE_SPAN, 6, 1, true]} />
+   512→        <meshBasicMaterial color="#9dffd0" transparent opacity={0.12} />
+   513→      </mesh>
+   514→      <pointLight
+   515→        ref={light}
+   516→        color="#00ff9d"
+   517→        intensity={6}
+   518→        distance={7}
+   519→        decay={2}
+   520→        position={[SPINE_X, GATE_YS[0], 1.2]}
+   521→      />
+   522→    </group>
+   523→  );
+   524→}
+   525→
+   526→/* ════════════════════════ CAMERA RIG ════════════════════════
+   527→   A Catmull path through the world; scroll drags the camera
+   528→   along it, pointer adds parallax, velocity adds roll.        */
+   529→const camPath = new THREE.CatmullRomCurve3(
+   530→  [
+   531→    new THREE.Vector3(0, 0.62, 9.6), // hero — sphere framed by cliffs
+   532→    new THREE.Vector3(-1.7, -0.75, 7.8), // about — drift left
+   533→    new THREE.Vector3(0.6, -2.7, 7.2), // journey — threading the spine gates
+   534→    new THREE.Vector3(0.9, -4.6, 8.1), // works — under the crust, gate above
+   535→    new THREE.Vector3(-1.0, -8.1, 7.4), // skills — deep void
+   536→    new THREE.Vector3(0, -12.4, 8.8), // contact — facing the core
+   537→  ],
+   538→  false,
+   539→  "catmullrom",
+   540→  0.55
+   541→);
+   542→const lookPath = new THREE.CatmullRomCurve3(
+   543→  [
+   544→    new THREE.Vector3(0, 0.62, 0),
+   545→    new THREE.Vector3(-0.4, -0.9, 0),
+   546→    new THREE.Vector3(0.3, -3.4, -0.4), // journey — down the spine
+   547→    new THREE.Vector3(0, -5.2, -1.6),
+   548→    new THREE.Vector3(0.2, -8.8, -0.6),
+   549→    new THREE.Vector3(0, -13.6, -1.2),
+   550→  ],
+   551→  false,
+   552→  "catmullrom",
+   553→  0.55
+   554→);
+   555→
+   556→function Rig() {
+   557→  const target = useRef(new THREE.Vector3(0, 0.62, 9.6));
+   558→  const look = useRef(new THREE.Vector3(0, 0.62, 0));
+   559→
+   560→  useFrame((state, delta) => {
+   561→    const cam = state.camera as THREE.PerspectiveCamera;
+   562→    world.sp = THREE.MathUtils.damp(world.sp, world.p, 3.4, delta);
+   563→    world.v = THREE.MathUtils.damp(world.v, 0, 2.6, delta);
+   564→
+   565→    const p = THREE.MathUtils.clamp(world.sp, 0, 1);
+   566→    camPath.getPointAt(p, target.current);
+   567→    lookPath.getPointAt(p, look.current);
+   568→
+   569→    target.current.x += world.mx * 0.55;
+   570→    target.current.y += world.my * 0.35;
+   571→
+   572→    cam.position.lerp(target.current, 1 - Math.exp(-7 * delta));
+   573→    cam.lookAt(look.current);
+   574→    cam.rotation.z =
+   575→      cam.rotation.z + world.mx * -0.022 + world.v * 0.012 * (world.mx > 0 ? 1 : -1);
+   576→  });
+   577→  return null;
+   578→}
+   579→
+   580→/* ════════════════════════ DOM SIDE ════════════════════════ */
+   581→function useWorldListeners() {
+   582→  useEffect(() => {
+   583→    let lastY = window.scrollY;
+   584→    let lastT = performance.now();
+   585→    let raf = 0;
+   586→    let pendingY: number | null = null;
+   587→
+   588→    const onScroll = () => {
+   589→      pendingY = window.scrollY;
+   590→    };
+   591→    const tick = () => {
+   592→      if (pendingY !== null) {
+   593→        const now = performance.now();
+   594→        const dt = Math.max(16, now - lastT);
+   595→        const dy = pendingY - lastY;
+   596→        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+   597→        world.p = progressFromScroll(pendingY, max);
+   598→        world.t = Math.min(1, Math.max(0, pendingY / max));
+   599→        world.v = Math.min(1, (Math.abs(dy) / dt) * 1.4);
+   600→        lastY = pendingY;
+   601→        lastT = now;
+   602→        pendingY = null;
+   603→      }
+   604→      raf = requestAnimationFrame(tick);
+   605→    };
+   606→    const onPointer = (e: PointerEvent) => {
+   607→      world.mx = (e.clientX / window.innerWidth) * 2 - 1;
+   608→      world.my = -((e.clientY / window.innerHeight) * 2 - 1);
+   609→    };
+   610→
+   611→    measureBreakpoints();
+   612→    // re-measure once layout/fonts settle
+   613→    const t1 = setTimeout(measureBreakpoints, 600);
+   614→    const t2 = setTimeout(measureBreakpoints, 2200);
+   615→    window.addEventListener("resize", measureBreakpoints);
+   616→    window.addEventListener("scroll", onScroll, { passive: true });
+   617→    window.addEventListener("pointermove", onPointer, { passive: true });
+   618→    raf = requestAnimationFrame(tick);
+   619→    return () => {
+   620→      cancelAnimationFrame(raf);
+   621→      clearTimeout(t1);
+   622→      clearTimeout(t2);
+   623→      window.removeEventListener("resize", measureBreakpoints);
+   624→      window.removeEventListener("scroll", onScroll);
+   625→      window.removeEventListener("pointermove", onPointer);
+   626→    };
+   627→  }, []);
+   628→}
+   629→
+   630→/* descent HUD — SEVEN LEVELS of percentage: the label names the
+   631→   scene you are inside (SURFACE → TRANSMIT), the % shows depth
+   632→   inside the whole run, and the bar carries level tick marks. */
+   633→const LEVEL_NAMES = [
+   634→  "SURFACE",
+   635→  "IDENTITY",
+   636→  "SERVICES",
+   637→  "ARSENAL",
+   638→  "PROTOCOL",
+   639→  "EVIDENCE",
+   640→  "TRANSMIT",
+   641→];
+   642→
+   643→export function ScrollHud() {
+   644→  const pct = useRef<HTMLSpanElement>(null);
+   645→  const label = useRef<HTMLSpanElement>(null);
+   646→  const lvl = useRef<HTMLSpanElement>(null);
+   647→  const bar = useRef<HTMLDivElement>(null);
+   648→
+   649→  useEffect(() => {
+   650→    let raf = 0;
+   651→    const tick = () => {
+   652→      const p = Math.round(world.sp * 100);
+   653→      const li = levelFromT(world.t);
+   654→      if (pct.current) pct.current.textContent = `${p}%`;
+   655→      if (label.current)
+   656→        label.current.textContent =
+   657→          world.sp < 0.02
+   658→            ? "SCROLL TO GO UNDER"
+   659→            : `DESCENDING — ${LEVEL_NAMES[li]}`;
+   660→      if (lvl.current) lvl.current.textContent = `LVL ${String(li + 1).padStart(2, "0")}/07`;
+   661→      if (bar.current) bar.current.style.height = `${world.sp * 100}%`;
+   662→      raf = requestAnimationFrame(tick);
+   663→    };
+   664→    raf = requestAnimationFrame(tick);
+   665→    return () => cancelAnimationFrame(raf);
+   666→  }, []);
+   667→
+   668→  return (
+   669→    <div
+   670→      aria-hidden="true"
+   671→      className="fixed bottom-16 right-12 z-40 flex items-end gap-3"
+   672→    >
+   673→      <div className="flex flex-col items-end gap-1">
+   674→        <span ref={label} className="font-hud text-[9px] text-foreground/70">
+   675→          SCROLL TO GO UNDER
+   676→        </span>
+   677→        <span ref={pct} className="font-hud text-[13px] leading-none text-emerald-300 [text-shadow:0_0_12px_rgba(0,255,157,0.55)]">
+   678→          0%
+   679→        </span>
+   680→        <span ref={lvl} className="font-hud text-[8px] text-emerald-300/60">
+   681→          LVL 01/07
+   682→        </span>
+   683→      </div>
+   684→      <div className="relative mb-0.5 h-16 w-px overflow-visible bg-white/12">
+   685→        {/* level tick marks — one per level boundary */}
+   686→        {[20, 40, 60, 80].map((t) => (
+   687→          <span
+   688→            key={t}
+   689→            className="absolute left-[-2px] h-px w-[5px] bg-white/30"
+   690→            style={{ top: `${t}%` }}
+   691→          />
+   692→        ))}
+   693→        <div className="absolute inset-0 overflow-hidden">
+   694→          <div
+   695→            ref={bar}
+   696→            className="w-full bg-emerald-400 shadow-[0_0_8px_rgba(0,255,157,0.8)]"
+   697→          />
+   698→        </div>
+   699→      </div>
+   700→    </div>
+   701→  );
+   702→}
+   703→
+   704→/* ════════════════════════ THE CANVAS ════════════════════════ */
+   705→export const ScrollWorld = memo(function ScrollWorld() {
+   706→  useWorldListeners();
+   707→  const lite = typeof window !== "undefined" && window.innerWidth < 640;
+   708→
+   709→  return (
+   710→    <GLBoundary>
+   711→      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+   712→        <Canvas
+   713→          dpr={[1, 1.5]}
+   714→          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+   715→          camera={{ position: [0, 0.62, 9.6], fov: 45, near: 0.1, far: 60 }}
+   716→          onCreated={({ gl, scene }) => {
+   717→            gl.setClearColor("#020203");
+   718→            scene.fog = new THREE.Fog("#020203", 7.5, 24);
+   719→          }}
+   720→        >
+   721→          <ambientLight intensity={0.12} />
+   722→          <directionalLight position={[6, 9, 4]} intensity={1.5} color="#f2fff8" />
+   723→          <directionalLight position={[-6, 4, -6]} intensity={0.35} color="#cfe8dd" />
+   724→          <pointLight position={[0, 3.4, 3.6]} intensity={12} distance={10} decay={2} color="#eafff4" />
+   725→
+   726→          <Suspense fallback={null}>
+   727→            <Rig />
+   728→            <HeroSphere />
+   729→            <Monoliths lite={lite} />
+   730→            <Portal />
+   731→            <JourneySpine lite={lite} />
+   732→            <DeepCore />
+   733→            <MovingStars lite={lite} />
+   734→            <Sparkles
+   735→              count={lite ? 60 : 110}
+   736→              size={2.2}
+   737→              scale={[26, 22, 14]}
+   738→              position={[0, -6, 2]}
+   739→              speed={0.22}
+   740→              opacity={0.5}
+   741→              color="#9dffd0"
+   742→            />
+   743→            <Sparkles
+   744→              count={lite ? 80 : 140}
+   745→              size={1.4}
+   746→              scale={[42, 32, 22]}
+   747→              position={[0, -6, -6]}
+   748→              speed={0.14}
+   749→              opacity={0.32}
+   750→              color="#ffffff"
+   751→            />
+   752→            <EffectComposer multisampling={0}>
+   753→              <Bloom
+   754→                intensity={0.55}
+   755→                luminanceThreshold={0.24}
+   756→                luminanceSmoothing={0.22}
+   757→                mipmapBlur
+   758→                radius={0.72}
+   759→              />
+   760→              <Vignette eskil={false} offset={0.2} darkness={0.82} />
+   761→            </EffectComposer>
+   762→          </Suspense>
+   763→        </Canvas>
+   764→      </div>
+   765→    </GLBoundary>
+   766→  );
+   767→});
+   768→

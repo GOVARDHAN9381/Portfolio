@@ -45,6 +45,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* restore the persisted view mode BEFORE first paint — no flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var m=localStorage.getItem('ngr-view-mode');if(m&&['acid','cyber','synthwave','solar'].indexOf(m)>-1){document.documentElement.dataset.mode=m}}catch(e){}",
+          }}
+        />
+      </head>
       <body
         className={`${display.variable} ${body.variable} ${monoHud.variable} antialiased bg-background text-foreground`}
       >

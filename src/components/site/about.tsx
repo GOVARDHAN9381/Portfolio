@@ -81,7 +81,7 @@ export default function About() {
 
             <Reveal delay={0.18}>
               <div className="mt-8 flex items-center gap-4">
-                <span aria-hidden="true" className="h-8 w-1 rounded-full bg-cyan-300 shadow-[0_0_14px_rgba(0,255,157,0.7)]" />
+                <span aria-hidden="true" className="h-8 w-1 rounded-full bg-cyan-300 shadow-[0_0_14px_rgb(var(--neon-rgb)/0.7)]" />
                 <p className="font-display text-xl tracking-wide text-cyan-200 sm:text-2xl">
                   “{about.quote}”
                 </p>

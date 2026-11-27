@@ -88,7 +88,7 @@ export default function Process() {
                 aria-hidden="true"
                 className="process-node absolute left-0 top-3 flex h-[15px] w-[15px] items-center justify-center rounded-full border border-cyan-300/60 bg-[#04070d]"
               >
-                <span className="h-[5px] w-[5px] rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(0,255,157,0.9)]" />
+                <span className="h-[5px] w-[5px] rounded-full bg-cyan-300 shadow-[0_0_10px_rgb(var(--neon-rgb)/0.9)]" />
               </span>
 
               <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">

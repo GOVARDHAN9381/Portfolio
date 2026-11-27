@@ -58,7 +58,7 @@ export default function Projects() {
                     href={p.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200 transition-all hover:text-cyan-100 hover:drop-shadow-[0_0_8px_rgba(0,255,157,0.8)]"
+                    className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200 transition-all hover:text-cyan-100 hover:drop-shadow-[0_0_8px_rgb(var(--neon-rgb)/0.8)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     LIVE

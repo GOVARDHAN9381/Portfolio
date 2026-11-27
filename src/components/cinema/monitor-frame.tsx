@@ -20,7 +20,7 @@ export default function MonitorFrame() {
       <div className="monitor-bezel absolute inset-[10px] rounded-[38px]" />
 
       {/* glowing inner screen edge */}
-      <div className="absolute inset-[22px] rounded-[26px] border border-cyan-300/25 shadow-[inset_0_0_70px_rgba(0,255,157,0.07),0_0_28px_rgba(0,255,157,0.12)]" />
+      <div className="absolute inset-[22px] rounded-[26px] border border-cyan-300/25 shadow-[inset_0_0_70px_rgb(var(--neon-rgb)/0.07),0_0_28px_rgb(var(--neon-rgb)/0.12)]" />
 
       {/* curved-glass sheen */}
       <div className="monitor-sheen absolute inset-[22px] rounded-[26px]" />

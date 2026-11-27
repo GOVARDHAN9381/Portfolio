@@ -37,7 +37,7 @@ export default function Services() {
               <Reveal key={s.index} delay={i * 0.08} className="h-full">
                 <article className="glass-card group relative flex h-full flex-col p-6">
                   <div className="mb-5 flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center border border-cyan-300/25 bg-cyan-300/5 text-cyan-300 transition-all duration-300 group-hover:border-cyan-300/60 group-hover:shadow-[0_0_18px_rgba(0,255,157,0.35)]">
+                    <span className="flex h-11 w-11 items-center justify-center border border-cyan-300/25 bg-cyan-300/5 text-cyan-300 transition-all duration-300 group-hover:border-cyan-300/60 group-hover:shadow-[0_0_18px_rgb(var(--neon-rgb)/0.35)]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="font-display text-3xl text-foreground/15 transition-colors duration-300 group-hover:text-cyan-300/40">

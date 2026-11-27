@@ -13,6 +13,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
+import { useViewMode, THREE_PALETTE } from "@/lib/view-mode";
 
 /* ════════════════════════════════════════════════════════════════════
    THE WORLD  — one persistent WebGL scene behind the whole page.
@@ -138,7 +139,7 @@ const SPHERE_FRAG = /* glsl */ `
   }
 `;
 
-function HeroSphere() {
+function HeroSphere({ neon, white }: { neon: string; white: string }) {
   const mat = useRef<THREE.ShaderMaterial>(null!);
   const mesh = useRef<THREE.Mesh>(null!);
   const uniforms = useMemo(
@@ -152,6 +153,12 @@ function HeroSphere() {
     []
   );
   const amp = useRef(0.035);
+
+  /* repaint the rim when the view mode changes */
+  useEffect(() => {
+    uniforms.uRimGreen.value.set(neon);
+    uniforms.uRimWhite.value.set(white);
+  }, [neon, white, uniforms]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -265,7 +272,7 @@ function Monoliths({ lite }: { lite: boolean }) {
 }
 
 /* ════════════════════════ PORTAL + CORE GLOW ════════════════════════ */
-function Portal() {
+function Portal({ neon, white }: { neon: string; white: string }) {
   const ring = useRef<THREE.Mesh>(null!);
   const light = useRef<THREE.PointLight>(null!);
   useFrame((state, delta) => {
@@ -283,18 +290,18 @@ function Portal() {
     <group position={[0, -2.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
       <mesh ref={ring}>
         <torusGeometry args={[4.2, 0.02, 8, 128]} />
-        <meshBasicMaterial color="#00ff9d" transparent opacity={0.5} />
+        <meshBasicMaterial color={neon} transparent opacity={0.5} />
       </mesh>
       <mesh>
         <torusGeometry args={[4.85, 0.008, 8, 128]} />
-        <meshBasicMaterial color="#eafff4" transparent opacity={0.14} />
+        <meshBasicMaterial color={white} transparent opacity={0.14} />
       </mesh>
-      <pointLight ref={light} color="#00ff9d" intensity={11} distance={11} decay={2} />
+      <pointLight ref={light} color={neon} intensity={11} distance={11} decay={2} />
     </group>
   );
 }
 
-function DeepCore() {
+function DeepCore({ neon, soft }: { neon: string; soft: string }) {
   const light = useRef<THREE.PointLight>(null!);
   useFrame((state) => {
     light.current.intensity =
@@ -302,10 +309,10 @@ function DeepCore() {
   });
   return (
     <group position={[0, -13.6, 0.6]}>
-      <pointLight ref={light} color="#00ff9d" intensity={26} distance={16} decay={2} />
+      <pointLight ref={light} color={neon} intensity={26} distance={16} decay={2} />
       <mesh>
         <sphereGeometry args={[0.16, 20, 20]} />
-        <meshBasicMaterial color="#b0ffd9" />
+        <meshBasicMaterial color={soft} />
       </mesh>
     </group>
   );
@@ -351,16 +358,15 @@ const STARS_FRAG = /* glsl */ `
   }
 `;
 
-function MovingStars({ lite }: { lite: boolean }) {
+function MovingStars({ lite, mode }: { lite: boolean; mode: string }) {
   const mat = useRef<THREE.ShaderMaterial>(null!);
   const count = lite ? 900 : 2400;
-  const { positions, sizes, phases, colors } = useMemo(() => {
+  const pal = THREE_PALETTE[mode as keyof typeof THREE_PALETTE] ?? THREE_PALETTE.acid;
+  const { positions, sizes, phases } = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const phases = new Float32Array(count);
-    const colors = new Float32Array(count * 3);
     const rnd = mulberry32(77);
-    const tints = [new THREE.Color("#f4fffa"), new THREE.Color("#eafff4"), new THREE.Color("#7dffc8"), new THREE.Color("#00ff9d")];
     for (let i = 0; i < count; i++) {
       const ang = rnd() * Math.PI * 2;
       const r = 6.5 + Math.pow(rnd(), 0.65) * 46;
@@ -369,14 +375,30 @@ function MovingStars({ lite }: { lite: boolean }) {
       positions[i * 3 + 2] = Math.sin(ang) * r * 0.85 - 3;
       sizes[i] = 0.6 + Math.pow(rnd(), 2.4) * 2.6;
       phases[i] = rnd();
+    }
+    return { positions, sizes, phases };
+  }, [count]);
+  /* star colors follow the view mode — rng stream advanced in lockstep
+     with the position pass so the per-star distribution is identical */
+  const { colors } = useMemo(() => {
+    const colors = new Float32Array(count * 3);
+    const rnd = mulberry32(77);
+    const tints = [
+      new THREE.Color(pal.white),
+      new THREE.Color(pal.white),
+      new THREE.Color(pal.soft),
+      new THREE.Color(pal.neon),
+    ];
+    for (let i = 0; i < count; i++) {
+      rnd(); rnd(); rnd(); rnd();
       const pick = rnd();
       const tint = pick < 0.5 ? tints[0] : pick < 0.78 ? tints[1] : pick < 0.94 ? tints[2] : tints[3];
       colors[i * 3] = tint.r;
       colors[i * 3 + 1] = tint.g;
       colors[i * 3 + 2] = tint.b;
     }
-    return { positions, sizes, phases, colors };
-  }, [count]);
+    return { colors };
+  }, [count, pal.neon, pal.soft, pal.white]);
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uDrift: { value: 0 } }), []);
 
   useFrame((state, delta) => {
@@ -423,10 +445,14 @@ function SpineGate({
   y,
   index,
   node,
+  neon,
+  soft,
 }: {
   y: number;
   index: number;
   node: boolean;
+  neon: string;
+  soft: string;
 }) {
   const ring = useRef<THREE.Mesh>(null!);
   const halo = useRef<THREE.Mesh>(null!);
@@ -461,7 +487,7 @@ function SpineGate({
     <group position={[SPINE_X, y, 0]} rotation={[0, 0, index * 0.22 - 0.5]}>
       <mesh ref={ring} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.05, 0.012, 8, 96]} />
-        <meshBasicMaterial color="#00ff9d" transparent opacity={0.3} />
+        <meshBasicMaterial color={neon} transparent opacity={0.3} />
       </mesh>
       <mesh ref={halo} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.5, 0.004, 6, 96]} />
@@ -470,14 +496,14 @@ function SpineGate({
       {node && (
         <mesh ref={orb}>
           <sphereGeometry args={[0.035, 10, 10]} />
-          <meshBasicMaterial color="#b0ffd9" transparent opacity={0.6} />
+          <meshBasicMaterial color={soft} transparent opacity={0.6} />
         </mesh>
       )}
     </group>
   );
 }
 
-function JourneySpine({ lite }: { lite: boolean }) {
+function JourneySpine({ lite, neon, soft }: { lite: boolean; neon: string; soft: string }) {
   const beam = useRef<THREE.Mesh>(null!);
   const light = useRef<THREE.PointLight>(null!);
 
@@ -504,16 +530,16 @@ function JourneySpine({ lite }: { lite: boolean }) {
   return (
     <group>
       {GATE_YS.map((y, i) => (
-        <SpineGate key={y} y={y} index={i} node={!lite || i % 2 === 0} />
+        <SpineGate key={y} y={y} index={i} node={!lite || i % 2 === 0} neon={neon} soft={soft} />
       ))}
       {/* data beam threading the gates */}
       <mesh ref={beam} position={[SPINE_X, GATE_YS[0], 0]}>
         <cylinderGeometry args={[0.006, 0.006, SPINE_SPAN, 6, 1, true]} />
-        <meshBasicMaterial color="#9dffd0" transparent opacity={0.12} />
+        <meshBasicMaterial color={soft} transparent opacity={0.12} />
       </mesh>
       <pointLight
         ref={light}
-        color="#00ff9d"
+        color={neon}
         intensity={6}
         distance={7}
         decay={2}
@@ -674,10 +700,10 @@ export function ScrollHud() {
         <span ref={label} className="font-hud text-[9px] text-foreground/70">
           SCROLL TO GO UNDER
         </span>
-        <span ref={pct} className="font-hud text-[13px] leading-none text-emerald-300 [text-shadow:0_0_12px_rgba(0,255,157,0.55)]">
+        <span ref={pct} className="font-hud text-[13px] leading-none text-cyan-300 [text-shadow:0_0_12px_rgb(var(--neon-rgb)/0.55)]">
           0%
         </span>
-        <span ref={lvl} className="font-hud text-[8px] text-emerald-300/60">
+        <span ref={lvl} className="font-hud text-[8px] text-cyan-300/60">
           LVL 01/07
         </span>
       </div>
@@ -693,7 +719,7 @@ export function ScrollHud() {
         <div className="absolute inset-0 overflow-hidden">
           <div
             ref={bar}
-            className="w-full bg-emerald-400 shadow-[0_0_8px_rgba(0,255,157,0.8)]"
+            className="w-full bg-cyan-400 shadow-[0_0_8px_rgb(var(--neon-rgb)/0.8)]"
           />
         </div>
       </div>
@@ -705,6 +731,9 @@ export function ScrollHud() {
 export const ScrollWorld = memo(function ScrollWorld() {
   useWorldListeners();
   const lite = typeof window !== "undefined" && window.innerWidth < 640;
+  /* the whole world repaints when the view mode changes */
+  const mode = useViewMode();
+  const pal = THREE_PALETTE[mode];
 
   return (
     <GLBoundary>
@@ -725,12 +754,12 @@ export const ScrollWorld = memo(function ScrollWorld() {
 
           <Suspense fallback={null}>
             <Rig />
-            <HeroSphere />
+            <HeroSphere neon={pal.neon} white={pal.white} />
             <Monoliths lite={lite} />
-            <Portal />
-            <JourneySpine lite={lite} />
-            <DeepCore />
-            <MovingStars lite={lite} />
+            <Portal neon={pal.neon} white={pal.white} />
+            <JourneySpine lite={lite} neon={pal.neon} soft={pal.soft} />
+            <DeepCore neon={pal.neon} soft={pal.soft} />
+            <MovingStars lite={lite} mode={mode} />
             <Sparkles
               count={lite ? 60 : 110}
               size={2.2}
@@ -738,7 +767,7 @@ export const ScrollWorld = memo(function ScrollWorld() {
               position={[0, -6, 2]}
               speed={0.22}
               opacity={0.5}
-              color="#9dffd0"
+              color={pal.soft}
             />
             <Sparkles
               count={lite ? 80 : 140}

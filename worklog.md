@@ -313,3 +313,22 @@ Work Log:
 
 Stage Summary:
 - The cinematic redesign now runs on the restored mint-green identity with the full three.js descent world back as the global backdrop — glitch titles, monitor frame, Lenis smooth scroll and all new scenes intact
+
+---
+Task ID: 16
+Agent: Main agent (Z.ai)
+Task: v9 — "beyond the ordinary portfolio" pack: NGR-OS terminal, 4 view modes, matrix rain + konami overdrive, ambient drone
+
+Work Log:
+- NGR-OS TERMINAL (site/terminal.tsx): quake-style drop-down console opened by backtick / Ctrl+K / nav ">_ TERM"; 24 working commands — help, whoami, about, journey, services, skills (ASCII level bars), projects, open <id> (launches live URL), contact, email (clipboard copy), hire/sudo hire-me (WhatsApp), socials, cd/ls (Lenis section dive), theme, matrix, sound, konami, coffee, date, echo, clear, exit; input history (up/down), tab completion, quick chips row for mobile, boot banner; z-[96] above everything, ESC/exit closes
+- VIEW MODES (lib/view-mode.ts + globals.css): 4 full-site color worlds — ACID #00ff9d (default), CYBER #22d3ee, SYNTHWAVE #ff2d92, SOLAR #ffb000 — driven by html[data-mode] overriding --neon/--neon-rgb/--neon-soft/--neon-bright/--neon-white/--neon-deep/--glitch-alt + the whole Tailwind cyan-* ramp per mode; every hardcoded rgba(0,255,157,*) in globals.css and the live site/cinema components converted to rgb(var(--neon-rgb)/a) arbitrary values; mode dots in nav (both desktop bar and mobile top bar), persisted to localStorage, restored pre-paint by an inline script in layout <head> (no flash); applyMode broadcasts ngt:mode
+- 3D + canvases repaint per mode: scroll-world.tsx now subscribes via useViewMode — HeroSphere rim uniforms, Portal rings/light, DeepCore, JourneySpine gates/beam/orbs, Sparkles and MovingStars color buffer (deterministic rng re-run in lockstep) all take the active palette; ScrollHud emerald classes swapped to cyan-*/var; cursor-stars.tsx canvas colors read the palette each frame
+- MATRIX RAIN (site/matrix-rain.tsx): full-screen katakana downpour in the current neon, toggled by `matrix` command / ngt:matrix event; ESC exits; instant-scatter drops, bright heads + neon bodies, ~28fps cadence; respects prefers-reduced-motion (label fallback)
+- KONAMI OVERDRIVE (site/extras.tsx): ↑↑↓↓←→←→BA anywhere → matrix rain + OVERDRIVE UNLOCKED banner + body.overdrive jitter/flicker for 6s, auto-cleanup; disabled under reduced motion
+- AMBIENT SOUND (lib/ambient-audio.ts): synthesized WebAudio drone (2 detuned saws + triangle + 27.5Hz sub through a slowly-breathing lowpass, master ramp 0.045) — zero audio assets; SND ON/OFF button in nav + `sound` command, state synced via ngt:sound
+- NAV (site/nav.tsx): NavControls cluster (4 mode dots with active glow, SND, >_ TERM) rendered in the desktop bar and pinned in the mobile top bar (was scroll-row — moved for discoverability); HIRE ME unchanged
+- QA (agent-browser, 1440x900 + iPhone 14): terminal open/help/skills/theme synthwave — pink repaint of DOM + full 3D world verified by screenshot; mode dots cyber/solar screenshots; matrix rain acid-green full-screen; konami → overdrive banner + body class + auto-end; cd projects dives to EVIDENCE 83% LVL 05/07; email copies address; SND toggles ON; mobile hero + terminal chips; contact TRANSMIT 100% intact; bun run lint clean; console clean on fresh load
+- Screenshots: scripts/verify/t1..t17-*.png
+
+Stage Summary:
+- The portfolio now has four paintable color universes, a working in-page OS terminal that navigates/launches/contacts, matrix rain, a konami overdrive easter egg and a synthesized ambient drone — the content, SEO, links and the cinematic mint-green default are all untouched

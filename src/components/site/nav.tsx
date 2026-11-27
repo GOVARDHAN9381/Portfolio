@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { setupGsap, scrollToSection, lenisRef } from "@/lib/gsap-setup";
 import { identity } from "@/config/portfolio";
+import { MODES, applyMode, useViewMode } from "@/lib/view-mode";
+import { toggleSound, EVENT_SOUND } from "@/lib/ambient-audio";
+import { EVENT_TERM } from "@/components/site/terminal";
 
 const LINKS = [
   { id: "about", label: "ABOUT" },
@@ -11,6 +14,65 @@ const LINKS = [
   { id: "process", label: "PROCESS" },
   { id: "contact", label: "CONTACT" },
 ] as const;
+
+/* ── control cluster: view-mode dots + sound + terminal ──
+   Rendered in the desktop bar and in the mobile link row. */
+function NavControls() {
+  const mode = useViewMode();
+  const [snd, setSnd] = useState(false);
+
+  useEffect(() => {
+    const h = (e: Event) =>
+      setSnd(Boolean((e as CustomEvent<{ on: boolean }>).detail?.on));
+    window.addEventListener(EVENT_SOUND, h);
+    return () => window.removeEventListener(EVENT_SOUND, h);
+  }, []);
+
+  const ctlBtn =
+    "border border-cyan-300/25 px-2 py-1 font-mono text-[8px] tracking-[0.18em] text-cyan-300/80 transition-colors hover:border-cyan-300/60 hover:text-cyan-100";
+
+  return (
+    <>
+      <div
+        className="flex items-center gap-2"
+        role="group"
+        aria-label="View mode"
+      >
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            title={`${m.label} view`}
+            aria-label={`${m.label} view mode`}
+            aria-pressed={mode === m.id}
+            onClick={() => applyMode(m.id)}
+            className={`mode-dot ${mode === m.id ? "mode-dot-active" : ""}`}
+            style={{
+              background: m.hex,
+              boxShadow: mode === m.id ? `0 0 9px ${m.hex}` : "none",
+            }}
+          />
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => setSnd(toggleSound())}
+        aria-pressed={snd}
+        className={ctlBtn}
+      >
+        SND {snd ? "ON" : "OFF"}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent(EVENT_TERM))}
+        className={ctlBtn}
+        aria-label="Open the NGR-OS terminal"
+      >
+        &gt;_ TERM
+      </button>
+    </>
+  );
+}
 
 /* ════════════════════════════════════════════════════════════════════
    SLIM STICKY NAV — glass bar on top of the footage, active section
@@ -83,30 +145,41 @@ export default function Nav() {
           ))}
         </ul>
 
-        <a
-          href={identity.whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="hire-btn font-mono text-[10px] tracking-[0.22em]"
-        >
-          HIRE ME
-        </a>
+        {/* mobile controls — always visible next to the brand */}
+        <div className="flex items-center gap-2 md:hidden">
+          <NavControls />
+        </div>
+
+        {/* desktop controls + CTA */}
+        <div className="hidden items-center gap-3 md:flex">
+          <NavControls />
+          <a
+            href={identity.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="hire-btn font-mono text-[10px] tracking-[0.22em]"
+          >
+            HIRE ME
+          </a>
+        </div>
       </nav>
 
       {/* mobile compact link row */}
-      <ul className="nav-shell flex gap-6 overflow-x-auto px-4 py-2 md:hidden [&::-webkit-scrollbar]:hidden">
-        {LINKS.map((l) => (
-          <li key={l.id} className="shrink-0">
-            <a
-              href={`#${l.id}`}
-              onClick={(e) => go(e, l.id)}
-              className={linkCls(l.id)}
-            >
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="nav-shell flex items-center gap-4 overflow-x-auto px-4 py-2 md:hidden [&::-webkit-scrollbar]:hidden">
+        <ul className="flex gap-5">
+          {LINKS.map((l) => (
+            <li key={l.id} className="shrink-0">
+              <a
+                href={`#${l.id}`}
+                onClick={(e) => go(e, l.id)}
+                className={linkCls(l.id)}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   );
 }

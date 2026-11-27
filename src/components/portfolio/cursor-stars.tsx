@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { currentMode, EVENT_MODE, THREE_PALETTE, type ViewModeId } from "@/lib/view-mode";
 
 /* ════════════════════════════════════════════════════════════════════
    CURSOR STAR SWARM — a 3D cloud of stars that swirls around the
@@ -21,7 +22,7 @@ type Star = {
   phase: number; // start angle
   size: number; // core radius px
   tw: number; // twinkle speed
-  mint: boolean;
+  neon: boolean;
 };
 
 const TAU = Math.PI * 2;
@@ -44,6 +45,14 @@ export default function CursorStars() {
     const fine = window.matchMedia("(pointer: fine)").matches;
     const COUNT = fine ? 150 : 64;
 
+    /* the swarm repaints itself when the view mode changes */
+    let mode: ViewModeId = currentMode();
+    const onMode = (e: Event) => {
+      const m = (e as CustomEvent<{ mode: ViewModeId }>).detail?.mode;
+      if (m) mode = m;
+    };
+    window.addEventListener(EVENT_MODE, onMode);
+
     /* deterministic-ish seedable rng */
     let seed = 20260214;
     const rnd = () => {
@@ -61,7 +70,7 @@ export default function CursorStars() {
       phase: rnd() * TAU,
       size: 0.9 + Math.pow(rnd(), 2.0) * 2.4,
       tw: 0.9 + rnd() * 2.2,
-      mint: rnd() < 0.34,
+      neon: rnd() < 0.34,
     }));
 
     let w = 0;
@@ -135,6 +144,7 @@ export default function CursorStars() {
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter";
 
+      const pal = THREE_PALETTE[mode];
       /* faint nebula halo that binds the swarm into one cloud */
       const halo = ctx.createRadialGradient(
         anchor.x,
@@ -144,9 +154,9 @@ export default function CursorStars() {
         anchor.y,
         120
       );
-      halo.addColorStop(0, `rgba(125,255,200,${(0.085 * fade).toFixed(3)})`);
-      halo.addColorStop(0.55, `rgba(125,255,200,${(0.03 * fade).toFixed(3)})`);
-      halo.addColorStop(1, "rgba(125,255,200,0)");
+      halo.addColorStop(0, `rgba(${pal.haloSoft},${(0.085 * fade).toFixed(3)})`);
+      halo.addColorStop(0.55, `rgba(${pal.haloSoft},${(0.03 * fade).toFixed(3)})`);
+      halo.addColorStop(1, `rgba(${pal.haloSoft},0)`);
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(anchor.x, anchor.y, 120, 0, TAU);
@@ -187,15 +197,15 @@ export default function CursorStars() {
         const size = Math.max(0.5, s.size * persp);
 
         /* soft glow halo */
-        ctx.fillStyle = s.mint
-          ? `rgba(125,255,200,${(alpha * 0.22).toFixed(3)})`
-          : `rgba(234,255,244,${(alpha * 0.16).toFixed(3)})`;
+        ctx.fillStyle = s.neon
+          ? `rgba(${pal.haloSoft},${(alpha * 0.22).toFixed(3)})`
+          : `rgba(${pal.haloWhite},${(alpha * 0.16).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, sy2, size * 3.6, 0, TAU);
         ctx.fill();
         /* bright core */
-        ctx.fillStyle = s.mint
-          ? `rgba(190,255,228,${alpha.toFixed(3)})`
+        ctx.fillStyle = s.neon
+          ? `rgba(${pal.coreSoft},${alpha.toFixed(3)})`
           : `rgba(255,255,255,${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, sy2, size, 0, TAU);
@@ -210,6 +220,7 @@ export default function CursorStars() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener(EVENT_MODE, onMode);
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

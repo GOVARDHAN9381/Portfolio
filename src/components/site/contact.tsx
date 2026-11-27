@@ -99,7 +99,7 @@ export default function Contact() {
                   rel="noreferrer"
                   className="group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-muted-foreground transition-colors hover:text-cyan-200"
                 >
-                  <span className="h-1 w-1 rounded-full bg-cyan-300/60 transition-all group-hover:w-4 group-hover:shadow-[0_0_8px_rgba(0,255,157,0.9)]" />
+                  <span className="h-1 w-1 rounded-full bg-cyan-300/60 transition-all group-hover:w-4 group-hover:shadow-[0_0_8px_rgb(var(--neon-rgb)/0.9)]" />
                   {s.label} ↗
                 </a>
               </li>
